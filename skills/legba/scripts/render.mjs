@@ -6,7 +6,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { resolveKey } from './apikey.mjs';
-import { chromiumEngine, launchOptions, preparePage, contextOptions } from './runtime/browser.mjs';
+import { chromiumEngine, launchError, launchOptions, preparePage, contextOptions } from './runtime/browser.mjs';
 import { asJobError, capture, JobError, jobSchema, parse } from './runtime/job.mjs';
 
 const usage = 'render.mjs URL [--local | --country US | --proxy URL] [--profile NAME] [--wait-for CSS] [--wait MS] [--timeout MS] [--out FILE] [--screenshot FILE]';
@@ -99,8 +99,8 @@ async function main() {
         browser = await chromium.launch(opts);
         context = await browser.newContext(contextOptions);
       }
-    } catch {
-      throw new JobError('BROWSER_UNAVAILABLE', 'Could not start sandboxed Chromium. Check the installation and profile.');
+    } catch (error) {
+      throw launchError(error);
     }
     signal.addEventListener('abort', () => { void context.close().catch(() => {}); }, { once: true });
     signal.throwIfAborted();

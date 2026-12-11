@@ -18,6 +18,16 @@ let web, url;
 before(async () => { web = await fixture(); url = web.url; });
 after(() => web.close());
 
+test('doctor identifies missing browser files without dumping local configuration', async t => {
+  const empty = await mkdtemp(join(tmpdir(), 'legba-empty-'));
+  t.after(() => rm(empty, { recursive: true, force: true }));
+  const run = await command(cli, ['doctor'], '', { PLAYWRIGHT_BROWSERS_PATH: empty });
+  assert.equal(run.code, 3);
+  assert.equal(JSON.parse(run.stderr).code, 'BROWSER_UNAVAILABLE');
+  assert.match(run.stderr, /browser:install/);
+  assert.ok(!run.stderr.includes(empty));
+});
+
 test('render CLI writes text, metadata, and PNG separately', async t => {
   const tmp = await mkdtemp(join(tmpdir(), 'legba-cli-'));
   t.after(() => rm(tmp, { recursive: true, force: true }));

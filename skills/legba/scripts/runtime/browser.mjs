@@ -21,6 +21,19 @@ export function launchOptions(proxy) {
   };
 }
 
+export function launchError(error) {
+  const detail = error?.message ?? '';
+  let message = 'Could not start sandboxed Chromium. Check the browser installation and sandbox support.';
+  if (/No usable sandbox|sandboxing failed|Failed to move to new namespace/i.test(detail)) {
+    message = 'Chromium cannot use its sandbox here. Run as a non-root user on a host with sandbox support.';
+  } else if (/executable doesn.t exist/i.test(detail)) {
+    message = 'Chromium is missing. Run npm run browser:install with the account that will run the browser.';
+  } else if (/missing dependencies|error while loading shared libraries/i.test(detail)) {
+    message = 'Missing Chromium system libraries. Check the Playwright system requirements for this host.';
+  }
+  return new JobError('BROWSER_UNAVAILABLE', message, 503);
+}
+
 export async function preparePage(context) {
   context.setDefaultTimeout(0); // The scheduler owns the end-to-end deadline.
   const page = context.pages()[0] ?? await context.newPage();
@@ -63,8 +76,8 @@ export class BrowserPool {
           }
         });
         return browser;
-      }, () => {
-        throw new JobError('BROWSER_UNAVAILABLE', 'Could not start sandboxed Chromium. Check the browser installation and sandbox support.', 503);
+      }, error => {
+        throw launchError(error);
       }).finally(() => { this.#launching = undefined; });
     }
     return this.#launching;
