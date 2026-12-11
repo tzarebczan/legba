@@ -1,13 +1,26 @@
 {
-  "name": "legba-skill",
-  "version": "1.0.0",
-  "description": "Get an agent onto sites that block it: a residential exit, then a real browser, then a browser a person can take over mid-task and hand back.",
+  "name": "@tzarebczan/legba",
+  "version": "1.1.0",
+  "description": "A local Chromium runtime with isolated browser jobs, a streaming CLI, HTTP and MCP. Independent fork of the Legba skill.",
+  "exports": "./skills/legba/scripts/runtime/index.mjs",
   "bin": {
+    "legba": "skills/legba/scripts/browser.mjs",
     "legba-skill": "cli/legba-skill.mjs"
   },
+  "scripts": {
+    "browser:install": "playwright install chromium --only-shell",
+    "legba": "node skills/legba/scripts/browser.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "bench": "node bench/compare.mjs",
+    "bench:load": "node bench/load.mjs",
+    "test:package": "node test/package-smoke.mjs"
+  },
   "files": [
-    "cli",
-    "skills",
+    "cli/legba-skill.mjs",
+    "skills/legba/SKILL.md",
+    "skills/legba/package.json",
+    "skills/legba/scripts/browser.mjs",
+    "skills/legba/scripts/runtime/*.mjs",
     "install.sh",
     ".claude-plugin",
     "LICENSE",
@@ -15,21 +28,24 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/legba-app/skills.git"
+    "url": "git+https://github.com/tzarebczan/legba.git"
   },
-  "homepage": "https://legba.xyz",
+  "homepage": "https://github.com/tzarebczan/legba",
   "license": "MIT",
   "keywords": [
     "claude",
     "skill",
     "agent",
-    "proxy",
-    "residential",
     "browser",
-    "anti-bot",
-    "captcha"
+    "playwright",
+    "mcp"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=22.20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "playwright": "1.66.0",
+    "zod": "4.6.7"
   }
 }

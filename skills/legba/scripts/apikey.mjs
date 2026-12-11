@@ -31,19 +31,7 @@ export async function resolveKey() {
     if (k) { saveKey(k); process.stderr.write(`# saved key to ${KEY_FILE}\n`); }
   }
   if (!k) {
-    console.error(`No Legba API key found. Legba is a hosted service: the exits and the
-browser are ours, so nothing here works without a key.
-
-Ask the user for theirs, once. If they have no account:
-  • sign up (Free, no card): https://app.legba.xyz/signup
-  • then copy the key from:  https://app.legba.xyz/api-key
-
-Then save it:
-  • export LEGBA_API_KEY='lk_...'
-  • or write it to ${KEY_FILE}  (chmod 600)
-
-If the user does not want an account, stop and say so. Do not retry, and do not
-look for another way onto the site.`);
+    console.error('Managed Legba commands need a configured API key. For local jobs, use browser.mjs instead.');
     process.exit(1);
   }
   return k;

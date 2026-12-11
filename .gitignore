@@ -22,3 +22,7 @@ shot.png
 
 # Local build artifact, not part of the published repo.
 skills-repo.zip
+
+bench/latest*.json
+*.tgz
+skills/legba/package-lock.json

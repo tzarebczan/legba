@@ -1,12 +1,15 @@
 {
-  "name": "legba",
-  "description": "Legba — web access for agents, including a browser a human can take over.",
-  "owner": { "name": "Legba", "url": "https://legba.app" },
+  "name": "legba-local",
+  "description": "A local Chromium runtime with isolated browser jobs, a streaming CLI, HTTP and MCP. Independent fork of the Legba skill.",
+  "owner": {
+    "name": "tzarebczan",
+    "url": "https://github.com/tzarebczan/legba"
+  },
   "plugins": [
     {
-      "name": "legba",
-      "source": "./",
-      "description": "Get an agent onto sites that block it: a residential exit, then a real browser, then a browser a person can take over mid-task and hand back."
+      "name": "legba-local",
+      "description": "A local Chromium runtime with isolated browser jobs, a streaming CLI, HTTP and MCP. Independent fork of the Legba skill.",
+      "source": "./"
     }
   ]
 }

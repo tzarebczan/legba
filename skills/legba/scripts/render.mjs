@@ -1,80 +1,128 @@
 #!/usr/bin/env node
-// render.mjs — headless Chromium through a Legba residential proxy.
-import { createRequire } from 'node:module';
-import fs from 'node:fs';
-import os from 'node:os';
+// Compatibility entry point. Keep route selection explicit: local execution
+// must never silently replace a requested or managed network route.
+import { parseArgs } from 'node:util';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { resolveKey } from './apikey.mjs';
-const require = createRequire(process.env.LEGBA_PLAYWRIGHT_BASE || import.meta.url);
-let chromium;
-try { ({ chromium } = require('playwright')); }
-catch {
-  console.error('render.mjs: Playwright not found. From the scripts dir run: npm i playwright && npx playwright install chromium  (or set LEGBA_PLAYWRIGHT_BASE to an existing install).');
-  console.error('If it cannot be installed here -- no network, no disk, a read-only home -- do not');
-  console.error('retry it: climb instead. Rung 3 (antibot.py) if Camoufox runs here, otherwise rung 4');
-  console.error('(legba-session.mjs start --kind browser), which installs nothing because the browser is ours.');
-  process.exit(3);
-}
+import { chromiumEngine, launchOptions, preparePage, contextOptions } from './runtime/browser.mjs';
+import { asJobError, capture, JobError, jobSchema, parse } from './runtime/job.mjs';
 
-const API = process.env.LEGBA_BASE || process.env.LEGBA_API_BASE || 'https://skill.legba.xyz';
-const argv = process.argv.slice(2);
-const arg = (n, d) => { const i = argv.indexOf('--' + n); return i > -1 ? (argv[i+1] && !argv[i+1].startsWith('--') ? argv[i+1] : true) : d; };
-const url = argv.filter(x => !x.startsWith('--'))[0];
-if (!url) { console.error('usage: render <url> [--country US | --proxy URL] [--profile name] [--wait 9000] [--out f] [--screenshot f]   (exits are always residential)'); process.exit(1); }
-const wait = parseInt(arg('wait', '9000'), 10);
-const profile = arg('profile');
-
-let KEY;
-async function api(path, method = 'GET') { const r = await fetch(API + path, { method, headers: { 'X-API-Key': KEY } }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; } return { status: r.status, body: j }; }
-
-const STEALTH = `
-Object.defineProperty(navigator,'webdriver',{get:()=>undefined});
-window.chrome={runtime:{}};
-Object.defineProperty(navigator,'languages',{get:()=>['en-US','en']});
-Object.defineProperty(navigator,'plugins',{get:()=>[1,2,3,4,5]});
-const _q=window.navigator.permissions&&window.navigator.permissions.query;
-if(_q)window.navigator.permissions.query=(p)=>p&&p.name==='notifications'?Promise.resolve({state:Notification.permission}):_q(p);
-try{const gp=WebGLRenderingContext.prototype.getParameter;WebGLRenderingContext.prototype.getParameter=function(p){if(p===37445)return'Google Inc. (Intel)';if(p===37446)return'ANGLE (Intel, Intel(R) UHD Graphics 630 Direct3D11 vs_5_0 ps_5_0, D3D11)';return gp.call(this,p);};}catch(e){}
-`;
-
-let proxyStr = arg('proxy'), provisioned = null;
-try {
-  if (!proxyStr) {
-    KEY = await resolveKey();
-    const country = arg('country', 'US'), cid = arg('client-id', 'default');
-    const { status, body } = await api(`/proxy?country=${country}&client_id=${encodeURIComponent(cid)}`);
-    if (status !== 200) throw new Error('provision ' + status + ': ' + JSON.stringify(body));
-    provisioned = body; const sp = body.rules.singleProxy, a = body.auth, p = sp.port || (sp.scheme === 'https' ? 443 : 80);
-    proxyStr = `${sp.scheme}://${a.username}:${a.password}@${sp.host}:${p}`;
-    console.error(`# exit ${body.exit_ip} (${body.exit_city}, ${body.ip_type})`);
-  }
-  const proxy = proxyStr ? (() => { const u = new URL(proxyStr); return { server: `${u.protocol}//${u.host}`, username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) }; })() : undefined;
-  const uaFor = (v) => `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${String(v).split('.')[0]}.0.0.0 Safari/537.36`;
-  const args = ['--no-sandbox', '--disable-blink-features=AutomationControlled'];
-  const ctxOpts = { viewport: { width: 1366, height: 768 }, locale: 'en-US', proxy };
-
-  let browser = null, ctx;
-  if (profile) {
-    const udd = `${os.homedir()}/.cache/chromium-profiles/${profile}`; fs.mkdirSync(udd, { recursive: true });
-    const probe = await chromium.launch({ headless: true, args });
-    const ua = uaFor(probe.version());
-    await probe.close();
-    ctx = await chromium.launchPersistentContext(udd, { headless: true, args, ...ctxOpts, userAgent: ua });
-    console.error(`# warm profile: ${udd}`);
-  } else {
-    browser = await chromium.launch({ headless: true, args });
-    ctx = await browser.newContext({ ...ctxOpts, userAgent: uaFor(browser.version()) });
-  }
-  await ctx.addInitScript(STEALTH);
+const usage = 'render.mjs URL [--local | --country US | --proxy URL] [--profile NAME] [--wait-for CSS] [--wait MS] [--timeout MS] [--out FILE] [--screenshot FILE]';
+const string = { type: 'string' };
+function options() {
+  let args;
   try {
-    const page = await ctx.newPage();
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.waitForTimeout(wait);
-    const title = await page.title().catch(() => '');
-    const html = await page.content();
-    const ss = arg('screenshot'); if (ss) await page.screenshot({ path: ss });
-    console.error(`# title: ${String(title).slice(0, 80)} | ${html.length} bytes`);
-    const out = arg('out'); if (out) { fs.writeFileSync(out, html); console.error('# wrote ' + out); } else process.stdout.write(html);
-  } finally { await ctx.close(); if (browser) await browser.close(); }
-} finally {
-  if (provisioned) { await api(`/proxy/${provisioned.proxy_id}/release`, 'POST'); console.error('# released ' + provisioned.proxy_id); }
+    args = parseArgs({
+      allowPositionals: true, options: {
+        proxy: string, country: string, 'client-id': string, profile: string, wait: string,
+        'wait-for': string, timeout: string, out: string, screenshot: string,
+        local: { type: 'boolean' }, help: { type: 'boolean' },
+      },
+    });
+  } catch { throw new JobError('USAGE', usage); }
+  const { values: v, positionals } = args;
+  if (v.help) return;
+  const wait = Number(v.wait ?? 0);
+  if (positionals.length !== 1 || !Number.isInteger(wait) || wait < 0 || wait > 120_000 ||
+      (v.profile !== undefined && !/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,63}$/.test(v.profile)) ||
+      (v.country !== undefined && !/^[a-zA-Z]{2}$/.test(v.country)) ||
+      (v.local && (v.proxy !== undefined || v.country !== undefined || v['client-id'] !== undefined)) ||
+      (v.proxy !== undefined && (!v.proxy || v.country || v['client-id']))) throw new JobError('USAGE', usage);
+  const job = parse(jobSchema, {
+    url: positionals[0], format: 'html', waitFor: v['wait-for'],
+    timeoutMs: Number(v.timeout ?? 90_000), screenshot: Boolean(v.screenshot),
+    waitUntil: v.wait !== undefined ? 'domcontentloaded' : 'load',
+  });
+  return { v, wait, job };
 }
+
+function suppliedProxy(value) {
+  const url = URL.parse(value);
+  if (!url || !['http:', 'https:', 'socks5:'].includes(url.protocol)) {
+    throw new JobError('USAGE', 'Expected an HTTP, HTTPS or SOCKS5 proxy URL.');
+  }
+  return {
+    server: url.protocol + '//' + url.host,
+    username: decodeURIComponent(url.username), password: decodeURIComponent(url.password),
+  };
+}
+
+async function provision(v, signal) {
+  const key = await resolveKey();
+  const base = process.env.LEGBA_BASE || process.env.LEGBA_API_BASE || 'https://skill.legba.xyz';
+  const request = async (path, method, timeout) => {
+    const response = await fetch(base + path, {
+      method, signal: timeout, redirect: 'error', headers: { 'X-API-Key': key },
+    });
+    if (!response.ok) throw new JobError('ROUTE_FAILED', 'Route service returned HTTP ' + response.status + '.');
+    return response;
+  };
+  const params = new URLSearchParams({ country: v.country ?? 'US', client_id: v['client-id'] ?? 'default' });
+  const response = await request('/proxy?' + params, 'GET', signal);
+  const body = await response.json();
+  if (!body?.proxy_id) throw new JobError('ROUTE_FAILED', 'Route service omitted the release identifier.');
+  return {
+    proxy() {
+      const p = body.rules.singleProxy;
+      const { server } = suppliedProxy(p.scheme + '://' + p.host + ':' + (p.port || (p.scheme === 'https' ? 443 : 80)));
+      return { server, username: body.auth.username, password: body.auth.password };
+    },
+    async release() {
+      const result = await request('/proxy/' + encodeURIComponent(body.proxy_id) + '/release', 'POST', AbortSignal.timeout(10_000));
+      await result.body?.cancel();
+    },
+  };
+}
+
+async function main() {
+  const args = options();
+  if (!args) return process.stdout.write(usage + '\n');
+  const { v, wait, job } = args;
+  const chromium = chromiumEngine();
+  const stop = new AbortController();
+  for (const name of ['SIGTERM', 'SIGHUP', 'SIGINT']) process.once(name, () => stop.abort());
+  const signal = AbortSignal.any([AbortSignal.timeout(job.timeoutMs), stop.signal]);
+  let browser, context, managed;
+  try {
+    if (!v.local && !v.proxy) managed = await provision(v, signal);
+    const proxy = v.proxy ? suppliedProxy(v.proxy) : managed?.proxy();
+    const opts = launchOptions(proxy);
+    signal.throwIfAborted();
+    try {
+      if (v.profile) {
+        const directory = join(homedir(), '.cache', 'chromium-profiles', v.profile);
+        await mkdir(directory, { mode: 0o700, recursive: true });
+        context = await chromium.launchPersistentContext(directory, { ...opts, ...contextOptions });
+      } else {
+        browser = await chromium.launch(opts);
+        context = await browser.newContext(contextOptions);
+      }
+    } catch {
+      throw new JobError('BROWSER_UNAVAILABLE', 'Could not start sandboxed Chromium. Check the installation and profile.');
+    }
+    signal.addEventListener('abort', () => { void context.close().catch(() => {}); }, { once: true });
+    signal.throwIfAborted();
+    const { page } = await preparePage(context);
+    const result = await capture(page, job, () => {}, wait);
+    if (v.screenshot) await writeFile(v.screenshot, Buffer.from(result.pngBase64, 'base64'), { mode: 0o600 });
+    if (v.out) await writeFile(v.out, result.content, { mode: 0o600 });
+    else process.stdout.write(result.content);
+    process.stderr.write('# captured ' + Buffer.byteLength(result.content) + ' bytes\n');
+  } catch (error) {
+    throw asJobError(signal.aborted ? signal.reason : error);
+  } finally {
+    try {
+      try { await context?.close(); } finally { await browser?.close(); }
+    } finally {
+      await managed?.release();
+    }
+  }
+}
+
+main().catch(error => {
+  const failure = asJobError(error);
+  process.stderr.write(failure.code + ': ' + failure.message + '\n');
+  process.exitCode = failure.code === 'BROWSER_UNAVAILABLE' ? 3 : 1;
+});

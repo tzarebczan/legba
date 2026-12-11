@@ -1,47 +1,47 @@
 #!/usr/bin/env node
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+import { copyFile, lstat, mkdir, readdir } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const PAYLOAD = ['SKILL.md', 'scripts'];
-const SOURCE = path.join(HERE, 'skills', 'legba');
-const AGENTS = [
-  { name: 'Claude Code / Desktop', base: '.claude' },
-  { name: 'OpenClaw', base: '.openclaw' },
-  { name: 'Hermes', base: '.hermes' },
-  { name: 'Meta Muse', base: '.muse' },
-];
+const source = fileURLToPath(new URL('../skills/legba/', import.meta.url));
+const help = 'Usage: legba-skill [DESTINATION ...]\nWithout arguments, install legba-local for detected agents.';
+const agents = ['.claude', '.codex', '.openclaw', '.hermes', '.muse'];
 
-function copyInto(target) {
-  fs.mkdirSync(target, { recursive: true });
-  for (const item of PAYLOAD) {
-    fs.cpSync(path.join(SOURCE, item), path.join(target, item), { recursive: true });
+async function inspect(path) {
+  try { return await lstat(path); }
+  catch (err) { if (err.code !== 'ENOENT') throw err; }
+}
+
+async function install(paths) {
+  if (paths.length === 1 && ['-h', '--help'].includes(paths[0])) return console.log(help);
+  if (paths.some(arg => arg.startsWith('-'))) throw Error(help);
+  if (!paths.length) {
+    for (const dir of agents) {
+      const base = join(homedir(), dir);
+      if ((await inspect(base))?.isDirectory()) paths.push(join(base, 'skills', 'legba-local'));
+    }
   }
+  if (!paths.length) throw Error('No agent detected. Pass a destination directory.\n' + help);
+  const targets = new Set(paths.map(p => resolve(p.replace(/^~(?=$|\/)/, homedir()))));
+  for (const target of targets) {
+    const existing = await inspect(target);
+    if (existing && (!existing.isDirectory() || (await readdir(target)).length)) {
+      throw Error('Use an empty destination. Preserved ' + target);
+    }
+  }
+  const modules = await readdir(join(source, 'scripts', 'runtime'), { withFileTypes: true });
+  const files = ['SKILL.md', 'package.json', 'scripts/browser.mjs',
+    ...modules.filter(entry => entry.isFile() && entry.name.endsWith('.mjs')).map(entry => join('scripts', 'runtime', entry.name))];
+  for (const target of targets) {
+    await mkdir(join(target, 'scripts', 'runtime'), { recursive: true });
+    for (const file of files) await copyFile(join(source, file), join(target, file));
+    console.log('Installed legba-local in ' + target);
+  }
+  console.log('In each installed directory, run these commands once.\nnpm install --ignore-scripts\nnpm run browser:install\nnpm run legba -- doctor');
 }
 
-const explicit = process.argv.slice(2).filter((a) => !a.startsWith('-'));
-const targets = explicit.length
-  ? explicit.map((p) => p.replace(/^~(?=$|\/)/, os.homedir()))
-  : AGENTS
-      .filter((a) => fs.existsSync(path.join(os.homedir(), a.base)))
-      .map((a) => path.join(os.homedir(), a.base, 'skills', 'legba'));
-
-if (!targets.length) {
-  console.error(`legba: no agent directory found (looked for ${AGENTS.map((a) => '~/' + a.base).join(', ')}).
-Pass one explicitly:  npx legba-skill ~/.claude/skills/legba`);
-  process.exit(1);
-}
-
-for (const target of targets) {
-  copyInto(target);
-  console.log(`installed to ${target}`);
-}
-
-console.log(`
-Installed. One thing left: the key.
-  sign up (Free, no card): https://app.legba.xyz/signup
-  copy your key:           https://app.legba.xyz/api-key
-
-  mkdir -p ~/.config/legba && printf '%s\\n' 'lk_YOUR_KEY' > ~/.config/legba/api-key && chmod 600 ~/.config/legba/api-key`);
+install(process.argv.slice(2)).catch(err => {
+  console.error(err.message);
+  process.exitCode = 1;
+});

@@ -1,0 +1,714 @@
+{
+  "metadata": {
+    "baseline": "6f36a8b15fe9f64a3aaedee84fa6efc61874603d",
+    "node": "v22.23.3",
+    "platform": "linux",
+    "cores": 32,
+    "load": [
+      14.88,
+      21.87,
+      31.23
+    ],
+    "rounds": 7,
+    "started": "2026-12-11T23:15:43.797Z",
+    "chromium": "160.0.8195.19",
+    "startMs": 88.61874,
+    "endLoad": [
+      27.81,
+      24.35,
+      31.08
+    ]
+  },
+  "workers": 4,
+  "batchSize": 12,
+  "summary": {
+    "original": {
+      "attempted": 7,
+      "failed": 0,
+      "median": 9572.059909999996,
+      "min": 9442.225127000005,
+      "max": 10143.266942000002
+    },
+    "readyHttp": {
+      "attempted": 7,
+      "failed": 0,
+      "median": 30.48267100000521,
+      "min": 24.85167899999942,
+      "max": 125.1691439999995
+    },
+    "tuned": {
+      "attempted": 7,
+      "failed": 0,
+      "median": 563.4498989999993,
+      "min": 471.67846799999825,
+      "max": 1558.7851349999983
+    },
+    "coldFork": {
+      "attempted": 7,
+      "failed": 0,
+      "median": 750.1453509999992,
+      "min": 541.9937580000005,
+      "max": 2135.797080000004
+    },
+    "hydrationUpstream": {
+      "attempted": 7,
+      "failed": 0,
+      "median": 837.9797429999962,
+      "min": 580.3907129999989,
+      "max": 1461.7833979999996
+    },
+    "hydrationHttp": {
+      "attempted": 7,
+      "failed": 0,
+      "median": 229.1624460000021,
+      "min": 207.1167909999931,
+      "max": 272.8901449999976
+    },
+    "batchUpstream": {
+      "attempted": 84,
+      "failed": 0,
+      "median": 2461.8772489999974,
+      "min": 1618.690997999991,
+      "max": 3459.2582209999964
+    },
+    "batchFork": {
+      "attempted": 84,
+      "failed": 0,
+      "median": 640.7553829999997,
+      "min": 561.1717170000047,
+      "max": 1546.233183000004
+    }
+  },
+  "samples": [
+    {
+      "name": "original",
+      "round": 1,
+      "ms": 9447.454227999999,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "readyHttp",
+      "round": 1,
+      "ms": 25.208878999999797,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 11.328883000000133,
+        "actionsMs": 0.023788999998942018,
+        "captureMs": 7.407059000001027,
+        "queueMs": 0.20723300000099698,
+        "acquireMs": 0.03776899999866146,
+        "closeMs": 2.6766500000012456,
+        "totalMs": 21.688653000001068
+      },
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "tuned",
+      "round": 1,
+      "ms": 515.9029859999991,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "coldFork",
+      "round": 1,
+      "ms": 541.9937580000005,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "hydrationUpstream",
+      "round": 1,
+      "ms": 580.3907129999989,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "hydrationHttp",
+      "round": 1,
+      "ms": 208.62290200000098,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 7.730219999999463,
+        "actionsMs": 194.09448599999996,
+        "captureMs": 2.060648000000583,
+        "queueMs": 0.28327100000024075,
+        "acquireMs": 0.02602900000056252,
+        "closeMs": 2.0604590000002645,
+        "totalMs": 206.25840299999982
+      },
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "batchUpstream",
+      "round": 1,
+      "ms": 1739.2084059999997,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "batchFork",
+      "round": 1,
+      "ms": 595.4973719999998,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "batchFork",
+      "round": 2,
+      "ms": 640.7553829999997,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "batchUpstream",
+      "round": 2,
+      "ms": 2473.002242999999,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "hydrationHttp",
+      "round": 2,
+      "ms": 241.71294599999965,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 15.93827500000043,
+        "actionsMs": 213.3620009999977,
+        "captureMs": 4.111817000000883,
+        "queueMs": 0.29376199999751407,
+        "acquireMs": 0.06095800000184681,
+        "closeMs": 3.7374289999970642,
+        "totalMs": 237.5112319999971
+      },
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "hydrationUpstream",
+      "round": 2,
+      "ms": 842.3446029999977,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "coldFork",
+      "round": 2,
+      "ms": 750.1453509999992,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "tuned",
+      "round": 2,
+      "ms": 518.0419689999981,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "readyHttp",
+      "round": 2,
+      "ms": 26.56656799999837,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 11.753359999998793,
+        "actionsMs": 0.03421900000103051,
+        "captureMs": 9.92977400000018,
+        "queueMs": 0.11688700000013341,
+        "acquireMs": 0.02098899999691639,
+        "closeMs": 2.3698890000014217,
+        "totalMs": 24.229088000000047
+      },
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "original",
+      "round": 2,
+      "ms": 9759.440578000002,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "original",
+      "round": 3,
+      "ms": 10143.266942000002,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "readyHttp",
+      "round": 3,
+      "ms": 32.87124999999651,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 14.402711000002455,
+        "actionsMs": 0.07365800000115996,
+        "captureMs": 10.661591999996745,
+        "queueMs": 0.14847500000178115,
+        "acquireMs": 0.026228999995510094,
+        "closeMs": 3.22732299999916,
+        "totalMs": 28.545067999999446
+      },
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "tuned",
+      "round": 3,
+      "ms": 563.4498989999993,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "coldFork",
+      "round": 3,
+      "ms": 615.2780140000032,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "hydrationUpstream",
+      "round": 3,
+      "ms": 837.9797429999962,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "hydrationHttp",
+      "round": 3,
+      "ms": 245.50680000000284,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 17.357943000002706,
+        "actionsMs": 219.6447199999966,
+        "captureMs": 2.151216000005661,
+        "queueMs": 0.28822199999558507,
+        "acquireMs": 0.03953800000454066,
+        "closeMs": 2.528984999997192,
+        "totalMs": 242.01508399999875
+      },
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "batchUpstream",
+      "round": 3,
+      "ms": 2461.8772489999974,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "batchFork",
+      "round": 3,
+      "ms": 994.1320250000063,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "batchFork",
+      "round": 4,
+      "ms": 1096.858680999998,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "batchUpstream",
+      "round": 4,
+      "ms": 2866.387450000002,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "hydrationHttp",
+      "round": 4,
+      "ms": 229.1624460000021,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 14.882776999998896,
+        "actionsMs": 204.05757400000584,
+        "captureMs": 3.6515109999963897,
+        "queueMs": 0.2700519999998505,
+        "acquireMs": 0.10387599999376107,
+        "closeMs": 3.488625999998476,
+        "totalMs": 226.45921599999565
+      },
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "hydrationUpstream",
+      "round": 4,
+      "ms": 744.7143609999985,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "coldFork",
+      "round": 4,
+      "ms": 853.183434999999,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "tuned",
+      "round": 4,
+      "ms": 589.3535239999983,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "readyHttp",
+      "round": 4,
+      "ms": 30.70506399999431,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 13.134958999995433,
+        "actionsMs": 0.028849000002082903,
+        "captureMs": 9.891044999996666,
+        "queueMs": 0.2825419999935548,
+        "acquireMs": 0.04705800000374438,
+        "closeMs": 2.61609199999657,
+        "totalMs": 26.114840999995067
+      },
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "original",
+      "round": 4,
+      "ms": 9442.225127000005,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "original",
+      "round": 5,
+      "ms": 9689.451836,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "readyHttp",
+      "round": 5,
+      "ms": 24.85167899999942,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 11.365571000002092,
+        "actionsMs": 0.025689000001875684,
+        "captureMs": 8.053560000000289,
+        "queueMs": 0.1502360000013141,
+        "acquireMs": 0.026528999995207414,
+        "closeMs": 2.3462599999911617,
+        "totalMs": 21.974774999995134
+      },
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "tuned",
+      "round": 5,
+      "ms": 471.67846799999825,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "coldFork",
+      "round": 5,
+      "ms": 550.3994590000075,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "hydrationUpstream",
+      "round": 5,
+      "ms": 590.9456899999932,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "hydrationHttp",
+      "round": 5,
+      "ms": 207.1167909999931,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 10.194576000008965,
+        "actionsMs": 191.29255299999204,
+        "captureMs": 1.8004559999972116,
+        "queueMs": 0.11527599999681115,
+        "acquireMs": 0.01750000000174623,
+        "closeMs": 1.9004430000059074,
+        "totalMs": 205.32524400000693
+      },
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "batchUpstream",
+      "round": 5,
+      "ms": 1618.690997999991,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "batchFork",
+      "round": 5,
+      "ms": 561.1717170000047,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "batchFork",
+      "round": 6,
+      "ms": 613.862724999999,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "batchUpstream",
+      "round": 6,
+      "ms": 1824.9488710000005,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "hydrationHttp",
+      "round": 6,
+      "ms": 211.6255960000126,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 9.185805999994045,
+        "actionsMs": 194.83888700000534,
+        "captureMs": 2.4656359999935376,
+        "queueMs": 0.20228399999905378,
+        "acquireMs": 0.02622900001006201,
+        "closeMs": 2.7031390000047395,
+        "totalMs": 209.4254110000038
+      },
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "hydrationUpstream",
+      "round": 6,
+      "ms": 967.2206520000036,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "coldFork",
+      "round": 6,
+      "ms": 936.8617670000094,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "tuned",
+      "round": 6,
+      "ms": 633.676993000001,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "readyHttp",
+      "round": 6,
+      "ms": 30.48267100000521,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 14.038320999999996,
+        "actionsMs": 0.023419999997713603,
+        "captureMs": 10.872775000010733,
+        "queueMs": 0.09452699999383185,
+        "acquireMs": 0.020579000003635883,
+        "closeMs": 3.3372810000000754,
+        "totalMs": 28.390893000003416
+      },
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "original",
+      "round": 6,
+      "ms": 9572.059909999996,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "original",
+      "round": 7,
+      "ms": 9564.35297600001,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "readyHttp",
+      "round": 7,
+      "ms": 125.1691439999995,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 57.28931000000739,
+        "actionsMs": 0.04228899998997804,
+        "captureMs": 41.12491300000693,
+        "queueMs": 0.18287400000554044,
+        "acquireMs": 0.034488999997847714,
+        "closeMs": 20.74889100001019,
+        "totalMs": 119.42797500001325
+      },
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "tuned",
+      "round": 7,
+      "ms": 1558.7851349999983,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "coldFork",
+      "round": 7,
+      "ms": 2135.797080000004,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 0
+    },
+    {
+      "name": "hydrationUpstream",
+      "round": 7,
+      "ms": 1461.7833979999996,
+      "attempted": 1,
+      "failed": 0,
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "hydrationHttp",
+      "round": 7,
+      "ms": 272.8901449999976,
+      "attempted": 1,
+      "failed": 0,
+      "stages": {
+        "navigationMs": 58.79298500000732,
+        "actionsMs": 192.88910299999407,
+        "captureMs": 6.72400899999775,
+        "queueMs": 0.1647849999862956,
+        "acquireMs": 0.0314290000096662,
+        "closeMs": 10.719169999996666,
+        "totalMs": 269.32755099999486
+      },
+      "docs": 1,
+      "data": 1
+    },
+    {
+      "name": "batchUpstream",
+      "round": 7,
+      "ms": 3459.2582209999964,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    },
+    {
+      "name": "batchFork",
+      "round": 7,
+      "ms": 1546.233183000004,
+      "attempted": 12,
+      "failed": 0,
+      "docs": 12,
+      "data": 0
+    }
+  ]
+}

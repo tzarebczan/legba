@@ -1,22 +1,20 @@
 {
-  "name": "legba",
-  "displayName": "Legba",
-  "version": "1.0.1",
-  "description": "Get an agent onto sites that block it: a residential exit, then a real browser, then a browser a person can take over mid-task and hand back.",
+  "name": "legba-local",
+  "description": "A local Chromium runtime with isolated browser jobs, a streaming CLI, HTTP and MCP. Independent fork of the Legba skill.",
+  "displayName": "Legba Local",
+  "version": "1.1.0",
   "author": {
-    "name": "Legba",
-    "url": "https://legba.app"
+    "name": "tzarebczan",
+    "url": "https://github.com/tzarebczan/legba"
   },
-  "homepage": "https://github.com/legba-app/skills",
+  "homepage": "https://github.com/tzarebczan/legba",
   "license": "MIT",
   "keywords": [
-    "proxy",
-    "residential",
+    "claude",
+    "skill",
+    "agent",
     "browser",
-    "anti-bot",
-    "cloudflare",
-    "captcha",
-    "2fa",
-    "scraping"
+    "playwright",
+    "mcp"
   ]
 }
