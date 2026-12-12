@@ -26,3 +26,6 @@ skills-repo.zip
 bench/latest*.json
 *.tgz
 skills/legba/package-lock.json
+
+platform/dist/
+*.local.json

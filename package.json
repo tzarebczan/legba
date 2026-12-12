@@ -1,6 +1,6 @@
 {
   "name": "@tzarebczan/legba",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A local Chromium runtime with isolated browser jobs, a streaming CLI, HTTP and MCP. Independent fork of the Legba skill.",
   "exports": "./skills/legba/scripts/runtime/index.mjs",
   "bin": {
@@ -13,7 +13,14 @@
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
     "bench": "node bench/compare.mjs",
     "bench:load": "node bench/load.mjs",
-    "test:package": "node test/package-smoke.mjs"
+    "test:package": "node test/package-smoke.mjs",
+    "bench:providers": "node bench/providers.mjs",
+    "bench:soak": "node bench/soak.mjs",
+    "fleet": "node platform/start.mjs",
+    "dashboard:build": "node platform/build.mjs",
+    "pretest": "npm run dashboard:build",
+    "prefleet": "npm run dashboard:build",
+    "example": "node examples/run.mjs"
   },
   "files": [
     "cli/legba-skill.mjs",
@@ -47,5 +54,20 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "playwright": "1.66.0",
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@radix-ui/react-icons": "1.3.2",
+    "@tailwindcss/cli": "4.3.5",
+    "esbuild": "0.28.2",
+    "framer-motion": "15.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5"
+  },
+  "optionalDependencies": {
+    "@opencode/codemode": "2.5.1",
+    "effect": "4.1.0"
   }
 }

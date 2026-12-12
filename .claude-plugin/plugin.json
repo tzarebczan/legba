@@ -2,7 +2,7 @@
   "name": "legba-local",
   "description": "A local Chromium runtime with isolated browser jobs, a streaming CLI, HTTP and MCP. Independent fork of the Legba skill.",
   "displayName": "Legba Local",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": {
     "name": "tzarebczan",
     "url": "https://github.com/tzarebczan/legba"

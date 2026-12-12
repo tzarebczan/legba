@@ -1,0 +1,10 @@
+{
+  "name": "east-1",
+  "tenant": "workshop",
+  "region": "east",
+  "origins": ["https://example.com"],
+  "code": true,
+  "port": 7340,
+  "tokenEnv": "LEGBA_EAST_TOKEN",
+  "maxJobs": 250
+}

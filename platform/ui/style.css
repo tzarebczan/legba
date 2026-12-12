@@ -1,0 +1,114 @@
+@import 'tailwindcss' source(none);
+@source "./*.jsx";
+@font-face {
+  font-family: Geist;
+  src: url(/geist.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Mono;
+  src: url(/mono.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@theme {
+  --font-sans: Geist, system-ui, sans-serif;
+  --font-mono: Mono, monospace;
+  --color-ink: #1b2926;
+  --color-fern: #17624e;
+  --color-line: #dfe5e1;
+  --color-fog: #eff4f1;
+  --color-muted: #596963;
+}
+@layer base {
+  body {
+    @apply bg-[#f5f7f5] text-ink text-sm antialiased;
+  }
+  h1 {
+    @apply text-[32px] tracking-[-.045em] leading-tight font-semibold;
+  }
+  h2 {
+    @apply font-semibold tracking-tight text-lg;
+  }
+  button,
+  select {
+    @apply cursor-pointer;
+  }
+  button {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg font-medium py-2 px-3 hover:bg-fog transition-colors text-sm active:-translate-y-px disabled:opacity-50 disabled:cursor-default;
+  }
+  button svg {
+    @apply shrink-0;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply outline-2 outline-offset-2 outline-fern;
+  }
+  input,
+  select,
+  textarea {
+    @apply rounded-lg border border-line px-3 py-2.5 w-full bg-white text-ink font-normal;
+  }
+  label {
+    @apply block text-[13px] font-medium;
+  }
+  label input,
+  label select,
+  label textarea {
+    @apply mt-2;
+  }
+  pre {
+    @apply whitespace-pre-wrap break-all text-xs font-mono;
+  }
+  ::selection {
+    background: #ade2cd;
+    color: #16342b;
+  }
+}
+@layer components {
+  .surface {
+    @apply rounded-2xl border border-line bg-white shadow-[0_3px_8px_-5px_#1e483918] overflow-hidden min-w-0;
+  }
+  .primary {
+    @apply bg-fern text-white hover:bg-[#104937] py-2.5 px-4;
+  }
+  .secondary {
+    @apply border border-line bg-white text-ink hover:bg-fog;
+  }
+  .kicker {
+    @apply text-[11px] tracking-[.12em] uppercase font-mono text-muted;
+  }
+  .mono {
+    @apply font-mono text-xs tabular-nums;
+  }
+  .tag {
+    @apply rounded-md text-xs px-2 py-1 font-medium bg-fog text-fern inline-flex gap-1.5 items-center;
+  }
+  .cols {
+    @apply grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5;
+  }
+  .stack {
+    @apply flex flex-col gap-5 min-w-0;
+  }
+  .row {
+    @apply flex items-center justify-between gap-3;
+  }
+  .item {
+    @apply flex flex-col gap-1.5;
+  }
+  .warning {
+    @apply bg-[#fbf1ee] text-[#923720] text-sm py-3 px-4 rounded-lg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

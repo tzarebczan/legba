@@ -1,0 +1,13 @@
+{
+  "port": 7331,
+  "perTenant": 2,
+  "maxQueue": 16,
+  "identities": [
+    { "tenant": "workshop", "role": "operator", "tokenEnv": "LEGBA_LOCAL_TOKEN" },
+    { "tenant": "workshop", "role": "agent", "tokenEnv": "LEGBA_AGENT_TOKEN" }
+  ],
+  "workers": [
+    { "name": "west-1", "tenant": "workshop", "region": "west", "code": true, "origins": ["https://example.com"], "maxJobs": 250 },
+    { "name": "east-1", "tenant": "workshop", "region": "east", "url": "http://127.0.0.1:7340", "tokenEnv": "LEGBA_EAST_TOKEN" }
+  ]
+}

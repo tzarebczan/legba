@@ -1,5 +1,7 @@
 # Browser benchmark · December 11, 2026
 
+For the follow-up tests with Playwright, local Kernel and Browserless images, Code Mode and supervised workers, see [provider measurements and reliability](PROVIDERS.md).
+
 **Reusing Chromium cut median time for a local JavaScript page from 482.3 ms to 22.3 ms** compared with the upstream command tuned for this page. The 21.6× difference includes avoiding process launch and teardown. When a new browser launched for every job, the fork showed no speed advantage over tuned upstream.
 
 The original target was 100× faster delivery of complete rendered HTML against the public command as shipped. The ready HTTP service achieved 420× on this fixture and a fresh CLI client connecting to that service achieved 109.5×. Most of that difference comes from removing the original command's nine-second delay. This experiment measured local workflows. It gives no performance estimate for Legba's hosted infrastructure or competing services.

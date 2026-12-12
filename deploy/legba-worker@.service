@@ -1,0 +1,34 @@
+[Unit]
+Description=Legba browser worker %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=legba-%i
+Group=legba-%i
+WorkingDirectory=/opt/legba
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/legba/browsers
+EnvironmentFile=/etc/legba/%i.env
+ExecStart=/usr/bin/node /opt/legba/platform/start.mjs --worker /etc/legba/%i.json
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=15s
+KillMode=control-group
+MemoryHigh=1500M
+MemoryMax=2G
+MemorySwapMax=0
+CPUQuota=200%
+TasksMax=384
+LimitNOFILE=8192
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -4,7 +4,7 @@ import { errorResult, JobError } from './errors.mjs';
 
 const limit = 64 * 1024;
 
-async function readJob(req) {
+export async function readJob(req) {
   if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     throw new JobError('CONTENT_TYPE', 'Send an application/json request.', 415);
   }
@@ -19,7 +19,7 @@ async function readJob(req) {
   catch { throw new JobError('INVALID_JSON', 'Invalid JSON.'); }
 }
 
-function authorization(token) {
+export function authorization(token) {
   if (typeof token !== 'string' || !/^[!-~]{32,256}$/.test(token)) {
     throw new JobError('CONFIG', 'Set LEGBA_LOCAL_TOKEN to a random key of 32 to 256 printable ASCII characters.');
   }
@@ -28,14 +28,14 @@ function authorization(token) {
 
 export function localClient(port, token) {
   const auth = authorization(token);
-  return {
-    async run(job, { signal }) {
+  function invoke(path) {
+    return async (job, { signal }) => {
       if (!Number.isInteger(job.timeoutMs) || job.timeoutMs < 1 || job.timeoutMs > 120_000) {
         throw new JobError('INVALID_INPUT', 'Expected a timeout between 1 and 120000 ms.');
       }
       const deadline = AbortSignal.timeout(job.timeoutMs + 2000);
       try {
-        const response = await fetch('http://127.0.0.1:' + port + '/v1/render', {
+        const response = await fetch('http://127.0.0.1:' + port + path, {
           method: 'POST', redirect: 'error', body: JSON.stringify(job),
           headers: { 'content-type': 'application/json', authorization: auth },
           signal: AbortSignal.any([signal, deadline]),
@@ -44,7 +44,7 @@ export function localClient(port, token) {
         if (!response.ok && body?.error?.code) {
           throw new JobError(body.error.code, body.error.message, response.status);
         }
-        if (!response.ok || !body || !Object.hasOwn(body, 'content')) throw Error();
+        if (!response.ok || !body || !Object.hasOwn(body, path === '/v1/render' ? 'content' : 'value')) throw Error();
         return body;
       } catch (error) {
         if (error instanceof JobError) throw error;
@@ -52,8 +52,9 @@ export function localClient(port, token) {
         if (deadline.aborted) throw new JobError('TIMEOUT', 'Local service did not respond in time.', 504);
         throw new JobError('CONNECTION', 'Check the local Legba service and port.', 503);
       }
-    },
-  };
+    };
+  }
+  return { run: invoke('/v1/render'), code: invoke('/v1/code') };
 }
 
 export async function listen(runtime, { port = 7331, token }) {
@@ -80,11 +81,12 @@ export async function listen(runtime, { port = 7331, token }) {
         throw new JobError('UNAUTHORIZED', 'Bearer token required.', 401);
       }
       if (req.method === 'GET' && req.url === '/v1/stats') return send(200, runtime.stats());
-      if (req.method !== 'POST' || req.url !== '/v1/render') {
+      if (req.method !== 'POST' || !['/v1/render', '/v1/code'].includes(req.url)) {
         throw new JobError('NOT_FOUND', 'Use POST /v1/render or GET /v1/stats.', 404);
       }
       const input = await readJob(req);
-      const result = await runtime.run(input, { signal: cancelled.signal });
+      const execute = req.url === '/v1/code' ? runtime.code : runtime.run;
+      const result = await execute(input, { signal: cancelled.signal });
       send(200, result);
     } catch (error) {
       if (error?.code === 'QUEUE_FULL') res.setHeader('retry-after', '1');

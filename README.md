@@ -1,12 +1,12 @@
 # Legba Local
 
-Run Chromium once and give each job a fresh browser context. Capture visible text, rendered HTML, resolved links or a screenshot. Drive the same runtime from JavaScript, a streaming CLI, an authenticated local HTTP service or MCP.
+Give an agent one call to open a page, repeat a task, check the results and return a small answer. Run Chromium locally or send work to a private fleet. Inspect timing, take control of a live page and hand it back to the agent.
 
-This is an independent fork of [Legba's public agent skill](https://github.com/legba-app/skills/tree/6f36a8b15fe9f64a3aaedee84fa6efc61874603d). The local runtime runs on your machine without a Legba account. The hosted browser, its infrastructure and human handoff service remain separate.
+This independent fork of [Legba's public agent skill](https://github.com/legba-app/skills/tree/6f36a8b15fe9f64a3aaedee84fa6efc61874603d) runs without a hosted account. It includes a local runtime and a preview of a [self-hosted fleet for trusted operators](docs/production.md). The original hosted service remains separate.
 
 ## Start here
 
-Use Node.js 22.20 or newer and a non-root environment that supports the Chromium sandbox.
+Use **Node.js 24+** for Code Mode and the demo. The basic renderer also supports Node 22.20+. Run as a non-root user with Chromium sandbox support.
 
 ```sh
 git clone https://github.com/tzarebczan/legba.git
@@ -14,10 +14,25 @@ cd legba
 npm ci --ignore-scripts
 npm run browser:install
 npm run --silent legba -- doctor
-npm run --silent legba -- render https://example.com/ --wait-for h1 --json
+npm run example
 ```
 
-`doctor` opens Chromium and prints a snapshot before shutting it down. If Linux needs additional libraries, see the [Playwright installation guide](https://playwright.dev/docs/browsers#install-system-dependencies). The runtime keeps sandboxing enabled. Run `npm test` for a local test suite that needs no external sites.
+The [sample program](examples/orders.js) opens a temporary local order form, reads the prices, enters three quantities and checks all three totals. Eleven browser actions run in one SDK call. [Code Mode](docs/code-mode.md) uses the standalone `@opencode/codemode` library with Psychoscript. Bring any agent or call it directly. No OpenCode installation, model or API key is needed.
+
+`doctor` opens Chromium and prints a snapshot before shutting it down. If Linux needs additional libraries, see the [Playwright installation guide](https://playwright.dev/docs/browsers#install-system-dependencies). The runtime keeps sandboxing enabled.
+
+### Try the console
+
+Set a private local operator token you can paste into the console and run the demo from the checkout.
+
+```sh
+export LEGBA_LOCAL_TOKEN="$(openssl rand -hex 32)"
+npm run fleet -- --demo
+```
+
+Connect to [127.0.0.1:7331](http://127.0.0.1:7331) with that token. Choose **Run code** or open **Browsers** to [take control of a live page](docs/production.md#share-a-live-page). The demo uses two local workers and a sample site at port 7332. Browser leases and history live in memory. Stop the demo with Ctrl+C before using the same port for another service.
+
+![Running the order example in the local console](docs/images/console.png)
 
 ### Choose how you want to run jobs
 
@@ -27,6 +42,8 @@ npm run --silent legba -- render https://example.com/ --wait-for h1 --json
 | Many URLs from a pipeline | `batch` | One browser for the input stream |
 | Frequent requests from several local programs | `serve` and `render --connect` or HTTP | Browser, queue and clean standby pages |
 | An agent that supports tools | `mcp` | A stdio server and browser for that client |
+| Loops and calculations on a page | `code FILE`, `runtime.code()` or `run_browser_code` | A fresh interpreter per program |
+| Shared operation and human handoff | `npm run fleet -- CONFIG.json` | Console, scheduler and supervised workers |
 | A Node application | `createRuntime()` | One pool until you call `close()` |
 
 On a local JavaScript fixture, a ready HTTP service returned validated HTML in **22.3 ms median**. The upstream command took 482.3 ms with its fixed wait removed and 9.38 seconds with defaults. Starting a new browser for each request lost the advantage. See [measurements, ranges and methodology](bench/README.md) before applying these numbers to a workload.
@@ -66,7 +83,7 @@ The CLI reads JSON Lines and writes `{line,result}` or `{line,error}` in complet
 
 ## Embed in Node.js
 
-From a checkout, `npm pack` produces an installable tarball. Install that tarball in another project with `npm install /path/to/tzarebczan-legba-1.1.0.tgz`, then `npx playwright install chromium --only-shell`. This also puts `legba` and `legba-skill` on the local npm bin path. The following example also works inside the checkout.
+From a checkout, `npm pack` produces an installable tarball. Install that tarball in another project with `npm install /path/to/tzarebczan-legba-1.2.0.tgz`, then `npx playwright install chromium --only-shell`. This also puts `legba` and `legba-skill` on the local npm bin path. The following example also works inside the checkout.
 
 ```js
 import { createRuntime } from '@tzarebczan/legba';
@@ -105,6 +122,8 @@ For stdio MCP clients, use the absolute path to the checkout. Start Node directl
 ```
 
 `render_page` takes the job below and returns JSON text plus a PNG image when requested. `browser_stats` reports capacity and counters. An agent can change a site using steps. Only give it access to authorized origins.
+
+Append `"--code"` to the MCP arguments on Node 24+ to expose [`run_browser_code`](docs/code-mode.md). HTTP and SDK program execution also require an explicit opt-in and exact trusted origins.
 
 For agents that load a `SKILL.md` file, run `./install.sh "$HOME/.claude/skills/legba-local"` or specify another empty directory. Then follow the printed dependency setup commands in that directory. With no arguments the installer selects detected agents. The [standalone skill](skills/legba/SKILL.md) and tarball include only the local runtime. Existing nonempty directories are preserved.
 
@@ -155,6 +174,8 @@ The Git checkout retains the original hosted client scripts. The compatibility r
 
 ## Verify and extend
 
-Run `npm test` for browser and protocol tests, `npm run test:package` for two isolated installs, `npm run bench` for a comparison from a full clone, and `npm run bench:load` for a concurrent burst. See the [benchmark report](bench/README.md) and [production roadmap](docs/production.md).
+Run `npm test` for local browser, fleet, console and protocol tests, `npm run test:package` for two isolated installs, `npm run bench` for a comparison from a full clone and `npm run bench:load` for a concurrent burst. Use `npm run bench:providers` to compare the ready runtime against Playwright and optional CDP providers, and `npm run bench:soak` for mixed worker workloads.
+
+See the [original renderer comparison](bench/README.md), [local Kernel and Browserless measurements](bench/PROVIDERS.md), [Kernel license notes](docs/kernel.md) and [fleet deployment limits](docs/production.md#deployment-boundaries).
 
 [MIT license](LICENSE). Derived from the Legba agent skill.

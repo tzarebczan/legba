@@ -30,14 +30,26 @@ try {
   await assert.rejects(run(installer, [skill], { cwd: app }), /Preserved/);
   const manifest = JSON.parse(await readFile(join(skill, 'package.json')));
   const pkg = JSON.parse(await readFile('package.json'));
-  for (const key of ['version', 'engines', 'dependencies']) assert.deepEqual(manifest[key], pkg[key]);
+  for (const key of ['version', 'engines', 'dependencies', 'optionalDependencies']) assert.deepEqual(manifest[key], pkg[key]);
   await run('npm', install, { cwd: skill });
   const result = await run(process.execPath,
     ['scripts/browser.mjs', 'render', web.url + '/slow', '--wait-for', '#done', '--allow-origin', web.url],
     { cwd: skill });
   assert.equal(result.stdout.trim(), 'Ready now');
+  if (Number(process.versions.node.split('.')[0]) >= 24) {
+    const source = resolveProgram();
+    const scripted = await run(process.execPath, ['--input-type=module','-e',source,web.url],{cwd:app});
+    assert.equal(JSON.parse(scripted.stdout).value, 'Hello 🌊');
+  }
   console.log('Packaged CLI, SDK, installer, overwrite protection and standalone skill passed.');
 } finally {
   await web.close();
   await rm(temp, { recursive: true, force: true });
+}
+
+function resolveProgram() {
+  return "import {createRuntime} from '@tzarebczan/legba'; const url = process.argv[1]; " +
+    "const runtime = createRuntime({origins:[url], code:true}); " +
+    "const source = 'await tools.browser.open({url:'+JSON.stringify(url)+'}); return await tools.browser.text({selector:\"h1\"});';" +
+    "try { console.log(JSON.stringify(await runtime.code({source}))); } finally { await runtime.close(); }";
 }

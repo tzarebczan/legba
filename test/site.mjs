@@ -2,11 +2,11 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 
-export async function site(handler) {
+export async function site(handler, host = '127.0.0.1') {
   const server = createServer(handler);
-  server.listen(0, '127.0.0.1');
+  server.listen(0, host);
   await once(server, 'listening');
-  const url = 'http://127.0.0.1:' + server.address().port;
+  const url = 'http://' + host + ':' + server.address().port;
   return {
     url,
     close() {

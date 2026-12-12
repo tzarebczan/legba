@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-12T00:36:44.341Z",
+  "node": "v24.22.3",
+  "fixture": "local Chromium, two supervised processes on one host",
+  "targetSeconds": 120,
+  "elapsedSeconds": 120.35152582600001,
+  "maxJobs": 25,
+  "completed": 1181,
+  "counts": {
+    "cleanStorage": 708,
+    "handoff": 119,
+    "delayed": 118,
+    "timeout": 118,
+    "program": 118
+  },
+  "sampled": 1181,
+  "mixedCycleP95Ms": 600.802810000001,
+  "peakSampledWorkerNodeRSSBytes": 390737920,
+  "historyEntries": 150,
+  "workers": [
+    {
+      "name": "east",
+      "cycles": 29,
+      "starts": 1
+    },
+    {
+      "name": "west",
+      "cycles": 30,
+      "starts": 1
+    }
+  ]
+}

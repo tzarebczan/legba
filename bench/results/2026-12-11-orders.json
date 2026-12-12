@@ -1,0 +1,771 @@
+{
+  "metadata": {
+    "started": "2026-12-12T00:42:46.959Z",
+    "rounds": 25,
+    "warm": 1,
+    "workflow": "orders",
+    "node": "v24.22.3",
+    "cores": 32,
+    "load": [
+      28.16,
+      35.04,
+      42.64
+    ],
+    "browsers": {
+      "playwright": "160.0.8195.19",
+      "kernel": "155.0.8059.84",
+      "browserless": "159.0.8154.6",
+      "legba": "160.0.8195.19"
+    },
+    "setupMs": {
+      "playwright": 203.38092000000006,
+      "kernel": 187.124593,
+      "browserless": 952.8892699999999,
+      "legba": 847.1699409999997
+    },
+    "transport": "external-fixture",
+    "endLoad": [
+      33.44,
+      35.39,
+      42.43
+    ]
+  },
+  "summary": {
+    "orders": {
+      "playwright": {
+        "attempted": 25,
+        "failed": 0,
+        "min": 148.48,
+        "p50": 287.98,
+        "p95": 466.9,
+        "max": 601.73
+      },
+      "kernel": {
+        "attempted": 25,
+        "failed": 0,
+        "min": 205.73,
+        "p50": 431.65,
+        "p95": 571.1,
+        "max": 672.39
+      },
+      "browserless": {
+        "attempted": 25,
+        "failed": 0,
+        "min": 201.26,
+        "p50": 393.83,
+        "p95": 569.9,
+        "max": 648.56
+      },
+      "legba": {
+        "attempted": 25,
+        "failed": 0,
+        "min": 189.8,
+        "p50": 349.86,
+        "p95": 558.83,
+        "max": 599.84
+      }
+    }
+  },
+  "samples": [
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 0,
+      "ok": true,
+      "ms": 378.4343680000002
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 0,
+      "ok": true,
+      "ms": 467.85763899999984
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 0,
+      "ok": true,
+      "ms": 398.58439799999996
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 0,
+      "ok": true,
+      "ms": 430.4111240000002
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 1,
+      "ok": true,
+      "ms": 536.8821189999999
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 1,
+      "ok": true,
+      "ms": 569.8955500000002
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 1,
+      "ok": true,
+      "ms": 471.21722800000043
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 1,
+      "ok": true,
+      "ms": 377.03285999999935
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 2,
+      "ok": true,
+      "ms": 512.8563969999996
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 2,
+      "ok": true,
+      "ms": 456.7698359999995
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 2,
+      "ok": true,
+      "ms": 290.3818449999999
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 2,
+      "ok": true,
+      "ms": 486.53855399999884
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 3,
+      "ok": true,
+      "ms": 364.4309919999996
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 3,
+      "ok": true,
+      "ms": 303.8415670000013
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 3,
+      "ok": true,
+      "ms": 411.3451320000004
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 3,
+      "ok": true,
+      "ms": 379.8127560000012
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 4,
+      "ok": true,
+      "ms": 293.8431700000001
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 4,
+      "ok": true,
+      "ms": 431.6480470000006
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 4,
+      "ok": true,
+      "ms": 353.532502
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 4,
+      "ok": true,
+      "ms": 448.4730470000013
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 5,
+      "ok": true,
+      "ms": 533.1223530000007
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 5,
+      "ok": true,
+      "ms": 345.3798790000001
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 5,
+      "ok": true,
+      "ms": 348.6316999999999
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 5,
+      "ok": true,
+      "ms": 270.4159299999992
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 6,
+      "ok": true,
+      "ms": 412.41779900000074
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 6,
+      "ok": true,
+      "ms": 395.8077920000014
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 6,
+      "ok": true,
+      "ms": 241.2970719999994
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 6,
+      "ok": true,
+      "ms": 456.39025700000093
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 7,
+      "ok": true,
+      "ms": 349.85893399999986
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 7,
+      "ok": true,
+      "ms": 266.8088889999999
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 7,
+      "ok": true,
+      "ms": 417.4990450000005
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 7,
+      "ok": true,
+      "ms": 297.04283399999986
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 8,
+      "ok": true,
+      "ms": 280.1420049999979
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 8,
+      "ok": true,
+      "ms": 529.3456179999994
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 8,
+      "ok": true,
+      "ms": 371.7696199999991
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 8,
+      "ok": true,
+      "ms": 197.1433590000015
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 9,
+      "ok": true,
+      "ms": 251.74455500000113
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 9,
+      "ok": true,
+      "ms": 271.2285249999986
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 9,
+      "ok": true,
+      "ms": 264.6181859999997
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 9,
+      "ok": true,
+      "ms": 287.98490799999854
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 10,
+      "ok": true,
+      "ms": 471.28290699999707
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 10,
+      "ok": true,
+      "ms": 364.5730180000028
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 10,
+      "ok": true,
+      "ms": 437.88322699999844
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 10,
+      "ok": true,
+      "ms": 571.0973730000005
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 11,
+      "ok": true,
+      "ms": 558.8306650000013
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 11,
+      "ok": true,
+      "ms": 362.26677799999743
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 11,
+      "ok": true,
+      "ms": 457.5823509999973
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 11,
+      "ok": true,
+      "ms": 446.18456600000354
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 12,
+      "ok": true,
+      "ms": 383.7217579999997
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 12,
+      "ok": true,
+      "ms": 417.88072300000204
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 12,
+      "ok": true,
+      "ms": 393.82827199999883
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 12,
+      "ok": true,
+      "ms": 257.980606000001
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 13,
+      "ok": true,
+      "ms": 399.5140399999982
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 13,
+      "ok": true,
+      "ms": 476.80832799999916
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 13,
+      "ok": true,
+      "ms": 328.04893399999855
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 13,
+      "ok": true,
+      "ms": 337.6951919999992
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 14,
+      "ok": true,
+      "ms": 648.5558569999994
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 14,
+      "ok": true,
+      "ms": 599.8431119999987
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 14,
+      "ok": true,
+      "ms": 601.7339539999994
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 14,
+      "ok": true,
+      "ms": 535.2962370000023
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 15,
+      "ok": true,
+      "ms": 503.04065400000036
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 15,
+      "ok": true,
+      "ms": 339.22048599999835
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 15,
+      "ok": true,
+      "ms": 481.0382009999994
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 15,
+      "ok": true,
+      "ms": 453.5239739999997
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 16,
+      "ok": true,
+      "ms": 466.89838899999813
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 16,
+      "ok": true,
+      "ms": 431.5775189999986
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 16,
+      "ok": true,
+      "ms": 502.4493919999986
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 16,
+      "ok": true,
+      "ms": 449.55562400000053
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 17,
+      "ok": true,
+      "ms": 532.8338719999992
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 17,
+      "ok": true,
+      "ms": 462.4066440000024
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 17,
+      "ok": true,
+      "ms": 424.84215199999744
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 17,
+      "ok": true,
+      "ms": 184.8432410000023
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 18,
+      "ok": true,
+      "ms": 294.4360430000015
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 18,
+      "ok": true,
+      "ms": 307.720269999998
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 18,
+      "ok": true,
+      "ms": 216.30692800000543
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 18,
+      "ok": true,
+      "ms": 323.57106000000203
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 19,
+      "ok": true,
+      "ms": 216.36249600000156
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 19,
+      "ok": true,
+      "ms": 176.88802199999918
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 19,
+      "ok": true,
+      "ms": 337.8235080000013
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 19,
+      "ok": true,
+      "ms": 266.33449299999484
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 20,
+      "ok": true,
+      "ms": 177.92389100000582
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 20,
+      "ok": true,
+      "ms": 306.41335000000254
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 20,
+      "ok": true,
+      "ms": 232.8656370000026
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 20,
+      "ok": true,
+      "ms": 341.47269799999776
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 21,
+      "ok": true,
+      "ms": 672.3892940000005
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 21,
+      "ok": true,
+      "ms": 483.3232910000006
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 21,
+      "ok": true,
+      "ms": 232.39556100000482
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 21,
+      "ok": true,
+      "ms": 148.48497299999872
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 22,
+      "ok": true,
+      "ms": 253.44306399999914
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 22,
+      "ok": true,
+      "ms": 215.9230400000015
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 22,
+      "ok": true,
+      "ms": 160.9228660000008
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 22,
+      "ok": true,
+      "ms": 322.1764220000041
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 23,
+      "ok": true,
+      "ms": 200.7040710000001
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 23,
+      "ok": true,
+      "ms": 159.80892999999924
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 23,
+      "ok": true,
+      "ms": 237.4506579999943
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 23,
+      "ok": true,
+      "ms": 201.2609339999981
+    },
+    {
+      "task": "orders",
+      "name": "playwright",
+      "round": 24,
+      "ok": true,
+      "ms": 160.65940399999818
+    },
+    {
+      "task": "orders",
+      "name": "kernel",
+      "round": 24,
+      "ok": true,
+      "ms": 205.72542899999826
+    },
+    {
+      "task": "orders",
+      "name": "browserless",
+      "round": 24,
+      "ok": true,
+      "ms": 214.82464400000026
+    },
+    {
+      "task": "orders",
+      "name": "legba",
+      "round": 24,
+      "ok": true,
+      "ms": 189.7978210000001
+    }
+  ]
+}
