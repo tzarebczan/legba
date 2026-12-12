@@ -24,7 +24,7 @@ address() {
   docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$1"
 }
 start_container "$kernel"
-start_container -e TIMEOUT=180000 -e TOKEN="$token" "$browserless"
+start_container -e TIMEOUT=900000 -e TOKEN="$token" "$browserless"
 if [[ ${WORKFLOW:-documents} == orders ]]; then
   program="import {exampleSite} from '/opt/platform/example-site.mjs'; console.log((await exampleSite(0, '0.0.0.0')).origin)"
 else

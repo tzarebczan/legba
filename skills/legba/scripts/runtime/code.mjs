@@ -6,6 +6,17 @@ export const programSchema = z.strictObject({
   source: z.string().trim().min(1).max(32_768),
   timeoutMs: z.number().int().min(1).max(120_000).default(30_000),
 });
+// Only the coordinator can supply a saved program to a worker.
+export const continuationSchema = z.strictObject({
+  snapshot: z.string().min(1).max(1_398_104),
+  value: z.string().max(4096).default(''),
+  timeoutMs: programSchema.shape.timeoutMs,
+  bytesRead: z
+    .number()
+    .int()
+    .min(0)
+    .max(2 * 1024 * 1024),
+});
 const css = z.string().trim().min(1).max(1024);
 const signatures = {
   open: z.tuple([webURL]),
@@ -86,10 +97,10 @@ export function codeReserve() {
       idle ??= createInterpreter(true);
       return idle.ready;
     },
-    take() {
+    take(refill = true) {
       const next = idle ?? createInterpreter();
       idle = undefined;
-      if (started && !closed) idle = createInterpreter(true);
+      if (started && !closed && refill) idle = createInterpreter(true);
       return next;
     },
     async close() {
@@ -99,12 +110,12 @@ export function codeReserve() {
   };
 }
 
-export async function program(page, check, job, signal, reserve) {
+export async function program(page, check, job, signal, reserve, refill = true) {
   signal.throwIfAborted();
   const start = performance.now();
-  const { worker, ready } = reserve?.take() ?? createInterpreter();
+  const { worker, ready } = reserve?.take(refill) ?? createInterpreter();
   let calls = 0,
-    bytes = 0,
+    bytes = job.bytesRead ?? 0,
     elapsed = 0;
   let active = false;
   const trace = [];
@@ -127,6 +138,7 @@ export async function program(page, check, job, signal, reserve) {
         throw new JobError('UNFINISHED_CALL', 'Await every browser operation before returning.', 422);
       }
       if (message.type === 'result') return result.resolve(message);
+      if (message.type === 'checkpoint' && job.workflow) return result.resolve(message);
       if (message.kind === 'ToolCallLimitExceeded')
         throw new JobError('CALL_LIMIT', 'Code mode permits 64 browser calls per program.', 422);
       if (message.kind === 'TimeoutExceeded') throw new JobError('TIMEOUT', 'Program timed out.', 504);
@@ -159,8 +171,9 @@ export async function program(page, check, job, signal, reserve) {
         if (!signal.aborted) worker.postMessage(job);
       })
       .catch(result.reject);
-    const { value, logs } = await result.promise;
+    const { value, logs, snapshot, label } = await result.promise;
     return {
+      ...(snapshot ? { snapshot, label } : {}),
       value,
       logs,
       trace,

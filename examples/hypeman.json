@@ -1,0 +1,24 @@
+{
+  "port": 7331,
+  "perTenant": 1,
+  "maxQueue": 8,
+  "workflows": {
+    "path": ".legba/workflows.sqlite",
+    "keyEnv": "LEGBA_WORKFLOW_KEY",
+    "maxPaused": 4,
+    "ttlMs": 3600000
+  },
+  "identities": [
+    { "tenant": "workshop", "role": "operator", "tokenEnv": "LEGBA_LOCAL_TOKEN" },
+    { "tenant": "workshop", "role": "agent", "tokenEnv": "LEGBA_AGENT_TOKEN" }
+  ],
+  "workers": [
+    {
+      "name": "vm-1", "region": "local", "tenant": "workshop",
+      "origins": ["http://127.0.0.1:7332"], "code": true,
+      "hypeman": {
+        "tokenEnv": "HYPEMAN_TOKEN", "subnet": "10.187.45", "image": "legba:demo", "demo": true
+      }
+    }
+  ]
+}

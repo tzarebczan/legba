@@ -23,7 +23,7 @@ await build({
     {
       name: 'recipe',
       setup(builder) {
-        builder.onLoad({ filter: /orders[.]js$/ }, async ({ path }) => ({
+        builder.onLoad({ filter: /examples[\\/](orders|workflow)[.]js$/ }, async ({ path }) => ({
           contents: await (await import('node:fs/promises')).readFile(path, 'utf8'),
           loader: 'text',
         }));

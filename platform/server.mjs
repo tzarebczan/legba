@@ -71,6 +71,7 @@ export async function serveFleet(fleet, { identities, port = 7331, demo = false 
               op: req.url === '/v1/code' ? 'code' : 'render',
               input: data,
               region: req.headers['x-legba-region'],
+              isolation: req.headers['x-legba-isolation'],
             };
       if (!request || typeof request.op !== 'string')
         throw new JobError('INVALID_INPUT', 'Operation required.');

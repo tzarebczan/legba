@@ -83,6 +83,7 @@ test('human and agent share one live environment with exclusive control and stal
   assert.equal(Buffer.from(frame.jpeg, 'base64').readUInt16BE(), 0xffd8);
   assert.equal((await run('take', 0)).owner, 'human');
   await assert.rejects(run('step', 1, [], agent), { code: 'CONTROL' });
+  await assert.rejects(run('end', 1, {}, agent), { code: 'CONTROL' });
   await assert.rejects(run('manual', 1, { action: 'key', key: 'Enter' }, agent), { code: 'DENIED' });
   await run('manual', 1, { action: 'type', text: ' and human' });
   await run('return', 1);

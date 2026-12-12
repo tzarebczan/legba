@@ -13,7 +13,12 @@ import {
   parse,
   webURL,
 } from '../skills/legba/scripts/runtime/job.mjs';
-import { codeReserve, program, programSchema } from '../skills/legba/scripts/runtime/code.mjs';
+import {
+  codeReserve,
+  program,
+  programSchema,
+  continuationSchema,
+} from '../skills/legba/scripts/runtime/code.mjs';
 import { readJob, authorization } from '../skills/legba/scripts/runtime/http.mjs';
 
 const manual = z.discriminatedUnion('action', [
@@ -34,12 +39,22 @@ const empty = z.strictObject({});
 
 // A single trust domain and one active job OR a leased page. The worker
 // enforces the lease even if a coordinator disappears.
-export async function startWorker({ origins, tenant, region, token, port = 0, code = false, maxJobs = 500 }) {
+export async function startWorker({
+  origins,
+  tenant,
+  region,
+  token,
+  port = 0,
+  code = false,
+  maxJobs = 500,
+  guest = false,
+}) {
   if (!origins?.length || !region || !tenant || !Number.isInteger(maxJobs) || maxJobs < 1) {
     throw new JobError('CONFIG', 'Worker needs a tenant, region, trusted origins and a positive job limit.');
   }
-  const expected = Buffer.from(authorization(token));
-  const instance = randomUUID();
+  let expected = Buffer.from(authorization(token));
+  let instance = randomUUID(),
+    claimed = !guest;
   const policy = originPolicy(origins);
   const newPool = () => new BrowserPool({ warm: 1, proxy: policy.proxy });
   let pool = newPool();
@@ -80,15 +95,21 @@ export async function startWorker({ origins, tenant, region, token, port = 0, co
     }
   }
 
-  async function execute({ op, input, id }, signal) {
+  async function execute({ op, input, id, hold }, signal) {
     if (closed || active) throw new JobError('BUSY', 'Worker unavailable.', 429);
-    const existing = ['step', 'session-code', 'frame', 'manual', 'close'].includes(op);
+    const workflow = op === 'workflow' || op === 'continue';
+    if (hold && (!guest || !workflow))
+      throw new JobError('INVALID_INPUT', 'Page retention requires a workflow VM.');
+    const existing =
+      ['step', 'session-code', 'frame', 'manual', 'close'].includes(op) || (op === 'continue' && hold);
     if (existing && (!lease || lease.id !== id)) throw new JobError('GONE', 'Environment ended.', 410);
     if (!existing && lease) throw new JobError('BUSY', 'Worker holds an environment.', 429);
-    const isCode = op === 'code' || op === 'session-code';
+    const isCode = op === 'code' || op === 'session-code' || workflow;
     if (isCode && !code) throw new JobError('DISABLED', 'Worker has code mode disabled.', 403);
     const schema = isCode
-      ? programSchema
+      ? op === 'continue'
+        ? continuationSchema
+        : programSchema
       : { render: jobSchema, open, manual, step: jobSchema.shape.steps, frame: empty, close: empty }[op];
     if (!schema?.safeParse) throw new JobError('INVALID_INPUT', 'Invalid operation.');
     const job = parse(schema, input);
@@ -108,14 +129,27 @@ export async function startWorker({ origins, tenant, region, token, port = 0, co
         await release(slot);
         return { closed: true };
       }
-      slot ??= await pool.take();
+      // The coordinator retires the whole VM after a single job or lease.
+      slot ??= await pool.take(!guest);
       combined.throwIfAborted();
       const { page } = slot;
       const acquired = performance.now();
       if (op === 'render' || isCode) {
         const result = isCode
-          ? await program(page, policy.check, job, combined, interpreters)
+          ? await program(
+              page,
+              policy.check,
+              workflow ? { ...job, workflow: true } : job,
+              combined,
+              interpreters,
+              !guest || workflow || existing,
+            )
           : await capture(page, job, policy.check);
+        if (hold && result.snapshot) {
+          slot.id = id;
+          slot.expired ??= new AbortController();
+          lease = slot;
+        } else if (hold) lease = undefined;
         result.timing.acquireMs = acquired - started;
         result.timing.totalMs = performance.now() - started;
         return result;
@@ -190,9 +224,32 @@ export async function startWorker({ origins, tenant, region, token, port = 0, co
     try {
       const auth = Buffer.from(req.headers.authorization ?? '');
       if (auth.length !== expected.length || !timingSafeEqual(auth, expected)) return send(401, {});
+      if (guest && req.method === 'GET' && req.url === '/ready') {
+        const ready =
+          !active &&
+          (lease
+            ? await lease.page.title().then(
+                () => true,
+                () => false,
+              )
+            : await pool.verifyReady());
+        return send(ready ? 200 : 503, { ...describe(), claimed });
+      }
+      if (!claimed && req.method === 'POST' && req.url === '/claim') {
+        const body = parse(
+          z.strictObject({ token: z.string().regex(/^[a-f0-9]{64}$/), instance: z.string().uuid() }),
+          await readJob(req),
+        );
+        if (claimed) return send(409, {});
+        expected = Buffer.from(authorization(body.token));
+        claimed = true;
+        instance = body.instance;
+        return send(200, { instance });
+      }
+      if (!claimed) return send(403, {});
       if (req.method === 'GET' && req.url === '/health') return send(200, describe());
       if (req.method !== 'POST' || req.url !== '/run') return send(404, {});
-      const body = await readJob(req);
+      const body = await readJob(req, 1536 * 1024);
       const result = await execute(body, cancel.signal);
       send(200, result);
     } catch (err) {
@@ -200,7 +257,7 @@ export async function startWorker({ origins, tenant, region, token, port = 0, co
     }
   });
   try {
-    server.listen(port, '127.0.0.1');
+    server.listen(port, guest ? '0.0.0.0' : '127.0.0.1');
     await once(server, 'listening');
   } catch (err) {
     await Promise.all([pool.close(), interpreters?.close()]);

@@ -65,16 +65,46 @@ if (workerData.prewarm) {
 parentPort.postMessage({ type: 'ready' });
 const [job] = await once(parentPort, 'message');
 const maxOutputBytes = 256 * 1024;
+let task, label;
+const workflow = {
+  checkpoint: Tool.make({
+    description: 'Stop here. Resume with the supplied string after this checkpoint.',
+    input: Schema.Struct({ label: Schema.String }),
+    output: Schema.String,
+    // Only this marker may run again. Browser calls are never replayable.
+    execute: Tool.idempotent(({ label: name }, context) => {
+      if (context.again) return Effect.succeed(job.value ?? '');
+      if (label !== undefined || name.length > 80 || !name.trim()) {
+        throw Error('Await one checkpoint at a time and provide a short label.');
+      }
+      label = name;
+      setImmediate(() => {
+        Effect.runPromise(task.suspend({ maxBytes: 1024 * 1024 })).catch(() =>
+          parentPort.postMessage({ type: 'failure', kind: 'CheckpointFailed' }),
+        );
+      });
+      return Effect.never;
+    }),
+  }),
+};
 const runner = CodeMode.make({
-  tools: { browser },
+  tools: job.workflow ? { browser, workflow } : { browser },
   limits: { maxToolCalls: 64, timeoutMs: job.timeoutMs, maxOutputBytes },
 });
 function exceedsDepth(value, remaining = 16) {
   if (value === null || typeof value !== 'object') return false;
   return remaining === 0 || Object.values(value).some((child) => exceedsDepth(child, remaining - 1));
 }
-const result = await Effect.runPromise(runner.execute(job.source));
-if (
+task = job.snapshot ? runner.resume(Buffer.from(job.snapshot, 'base64')) : runner.program(job.source);
+const result = await Effect.runPromise(task.run());
+if (result.ok === 'suspended') {
+  parentPort.postMessage({
+    type: 'checkpoint',
+    label,
+    snapshot: Buffer.from(CodeMode.toBytes(result.state)).toString('base64'),
+  });
+} else if (label !== undefined) parentPort.postMessage({ type: 'failure', kind: 'UnfinishedCheckpoint' });
+else if (
   result.truncated ||
   result.error?.kind === 'Truncated' ||
   Buffer.byteLength(JSON.stringify([result.value, result.logs])) > maxOutputBytes

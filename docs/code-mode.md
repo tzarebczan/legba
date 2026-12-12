@@ -25,6 +25,8 @@ The interpreter makes eleven local browser calls. It computes a unit total of $1
 
 ## Choose a client
 
+See [agent tool choice and durable workflows](workflows.md) for optional guidance, switching paths on an open page and suspending the interpreter with `await tools.workflow.checkpoint({label})`. The checkpoint tool is available only inside a fleet workflow.
+
 With the [fleet demo](production.md) running on ports 7331 and 7332, use the same operator token in your client shell. The first command starts a separate local browser. The second uses a fleet worker.
 
 ```sh
@@ -69,7 +71,7 @@ Write the body of a function with top-level `await` and `return`. Psychoscript i
 
 ## Limits and failure behavior
 
-Code execution is opt-in and requires at least one exact trusted origin. Each program gets its own interpreter worker thread. `start()` preloads a clean interpreter and replaces it as each run begins. A new browser context is the default. Only an explicit fleet lease keeps a page across requests.
+Code execution is opt-in and requires at least one exact trusted origin. Each program segment gets its own interpreter worker thread. The runtime preloads a clean interpreter. A new browser context is the default. An explicit fleet lease or a parked workflow VM can keep a page across requests.
 
 Each program allows 32,768 source characters, 64 calls, 2 MiB of cumulative JSON-encoded browser results, a 256 KiB interpreter output limit and a result depth of 16. HTTP bodies including JSON escaping have a separate 64 KiB limit. The default deadline is 30 seconds including queue time, configurable up to 120 seconds. The host can terminate the interpreter on cancellation. An interpreter heap limit does not bound Chromium or total process memory.
 

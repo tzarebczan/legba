@@ -6,7 +6,10 @@ import { createFleet } from '../platform/fleet.mjs';
 import { serveFleet } from '../platform/server.mjs';
 import { exampleSite } from '../platform/example-site.mjs';
 import { supervise } from '../platform/supervise.mjs';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { openWorkflows } from '../platform/workflows.mjs';
 
 const key = () => randomBytes(32).toString('hex');
 test(
@@ -31,7 +34,9 @@ test(
     };
     const handle = await supervise(descriptor);
     t.after(() => handle.close());
-    const fleet = createFleet({ workers: [{ ...descriptor, url: handle.url }] });
+    const dir = await mkdtemp(join(tmpdir(), 'legba-console-'));
+    const workflows = openWorkflows({ path: join(dir, 'runs.sqlite'), key: key() });
+    const fleet = createFleet({ workflows, workers: [{ ...descriptor, url: handle.url }] });
     await fleet.start();
     const http = await serveFleet(fleet, {
       port: 0,
@@ -41,7 +46,11 @@ test(
         { token: agentToken, tenant, role: 'agent' },
       ],
     });
-    t.after(() => http.close());
+    t.after(async () => {
+      await http.close();
+      workflows.close();
+      await rm(dir, { recursive: true, force: true });
+    });
     const state = http.url + '/api/state';
     assert.equal((await fetch(state)).status, 401);
     assert.equal(
@@ -94,6 +103,20 @@ test(
     await shot('mobile');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.setViewportSize({ width: 1350, height: 960 });
+    await button('Workflow').click();
+    await editor.fill((await editor.inputValue()).replace('http://127.0.0.1:7332', web.origin));
+    await button('Start workflow').click();
+    await page.getByText('Enter a quantity from 1 to 5', { exact: true }).waitFor();
+    await page.getByLabel('Checkpoint reply').fill('3');
+    await shot('workflow');
+    await button('Resume workflow').click();
+    await page
+      .getByText(/Total \$561/)
+      .first()
+      .waitFor();
+    assert.equal(JSON.parse(await page.locator('pre').first().innerText()).correct, true);
+    await button('Code mode').click();
+    assert.equal(await editor.inputValue(), program);
     await button('Browsers').click();
     await page.getByLabel('Starting URL').fill(web.origin);
     await button('Open browser').click();

@@ -4,7 +4,7 @@ import { errorResult, JobError } from './errors.mjs';
 
 const limit = 64 * 1024;
 
-export async function readJob(req) {
+export async function readJob(req, maxBytes = limit) {
   if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     throw new JobError('CONTENT_TYPE', 'Send an application/json request.', 415);
   }
@@ -12,7 +12,7 @@ export async function readJob(req) {
   let size = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     size += chunk.byteLength;
-    if (size > limit) throw new JobError('BODY_LIMIT', 'Request exceeds 64 KiB.', 413);
+    if (size > maxBytes) throw new JobError('BODY_LIMIT', 'Request exceeds ' + maxBytes / 1024 + ' KiB.', 413);
     chunks.push(chunk);
   }
   try { return JSON.parse(Buffer.concat(chunks).toString()); }

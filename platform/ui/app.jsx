@@ -22,6 +22,7 @@ import {
   UpdateIcon,
 } from '@radix-ui/react-icons';
 import orders from '../../examples/orders.js';
+import sampleWorkflow from '../../examples/workflow.js';
 
 const sample = 'http://127.0.0.1:7332/';
 const fmt = (value) =>
@@ -126,7 +127,9 @@ function Dot({ online }) {
 }
 
 function Summary({ data }) {
-  const runs = data.history.filter((row) => ['render', 'code', 'session-code', 'step'].includes(row.op));
+  const runs = data.history.filter((row) =>
+    ['render', 'code', 'session-code', 'step', 'workflow', 'continue'].includes(row.op),
+  );
   const times = runs
     .filter((r) => r.state === 'ok')
     .map((r) => r.ms)
@@ -178,7 +181,9 @@ function Workers({ data, act, simple, go }) {
             </div>
             <div className="item flex-1">
               <strong className="font-medium">{w.name}</strong>
-              <span className="mono text-muted">{w.region}</span>
+              <span className="mono text-muted">
+                {w.region} · {w.isolation === 'vm' ? 'VM · ' + (w.ready ?? 0) + ' spare' : 'Process'}
+              </span>
             </div>
             {!simple && (
               <div className="mono flex flex-wrap gap-5 text-muted">
@@ -320,29 +325,119 @@ function History({ data, act, simple, go }) {
   );
 }
 
+function Checkpoint({ row, busy, submit, operator, prompt, run }) {
+  const [value, setValue] = useState('');
+  const [label, show] = useState(prompt);
+  const [error, fail] = useState('');
+  const [confirm, ask] = useState(false);
+  const ref = { id: row.id, revision: row.revision };
+  return (
+    <div className="stack gap-3 border-t border-line p-4">
+      <div className="row flex-wrap">
+        <span className="flex gap-2 items-center">
+          <span className="tag capitalize">{row.state}</span>
+          <span className="mono" title={row.id}>
+            {row.worker} · {row.id.slice(0, 8)} · v{row.revision}
+          </span>
+        </span>
+        <span className="text-muted text-xs">
+          {row.mode === 'vm' ? 'Same VM' : 'Fresh page'} · Expires {time(row.expiresAt)}
+        </span>
+      </div>
+      {row.state === 'interrupted' && (
+        <p className="warning">Check the last action before starting again. This run cannot resume.</p>
+      )}
+      {row.state === 'paused' &&
+        (label || prompt ? (
+          <strong className="font-medium break-words">{label ?? prompt}</strong>
+        ) : (
+          <button
+            className="secondary self-start"
+            disabled={busy}
+            onClick={async () => {
+              try {
+                show((await run({ op: 'checkpoint', ...ref })).label);
+                fail('');
+              } catch (e) {
+                fail(e.message);
+              }
+            }}
+          >
+            View checkpoint prompt
+          </button>
+        ))}
+      {error && <p className="warning">{error}</p>}
+      {row.state === 'paused' && (
+        <form
+          className="flex gap-2 flex-wrap items-center"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit({ op: 'continue', ...ref, input: { value } });
+          }}
+        >
+          <input
+            className="flex-1 min-w-36"
+            placeholder="Reply to checkpoint"
+            aria-label="Checkpoint reply"
+            maxLength={4096}
+            autoComplete="off"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
+          <button type="submit" disabled={busy} className="primary">
+            <PlayIcon />
+            Resume workflow
+          </button>
+          {operator && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => (confirm ? submit({ op: 'discard', ...ref }) : ask(true))}
+            >
+              {confirm ? 'Confirm discard' : 'Discard'}
+            </button>
+          )}
+        </form>
+      )}
+    </div>
+  );
+}
+
 function Editor({ data, run, region, setRegion, session }) {
   const [mode, setMode] = useState(data.workers.some((w) => w.code) ? 'code' : 'render');
   const [url, setUrl] = useState(data.demo ? sample : '');
-  const [source, edit] = useState(
+  const [program, editProgram] = useState(
     session ? 'return await tools.browser.text({});' : data.demo ? orders : intro,
   );
+  const [workflow, editWorkflow] = useState(
+    data.demo
+      ? sampleWorkflow
+      : "const reply = await tools.workflow.checkpoint({ label: 'Enter a number' });\nreturn Number(reply) * 2;",
+  );
+  const [isolation, place] = useState(data.workers.some((w) => w.isolation === 'vm') ? 'vm' : 'process');
+  const durable = mode === 'workflow';
+  const [source, edit] = durable ? [workflow, editWorkflow] : [program, editProgram];
+  const canPause = data.workers.some((w) => w.durable);
+  const saved = data.workflows.filter((w) => w.state !== 'completed');
   const [result, show] = useState();
   const [busy, setBusy] = useState(false);
   const [error, fail] = useState('');
   const [selector, wait] = useState('');
   const [detail, expand] = useState(false);
-  const code = mode === 'code';
+  const code = mode !== 'render';
   const regions = [...new Set(data.workers.map((w) => w.region))];
-  async function submit() {
+  async function submit(action) {
     setBusy(true);
     fail('');
     show(undefined);
     try {
       const input = code ? { source } : { url, waitFor: selector || undefined };
       const value = await run(
-        session
-          ? { op: 'session-code', input, id: session.id, revision: session.revision }
-          : { op: mode, region: region || undefined, input },
+        action ??
+          (session
+            ? { op: 'session-code', input, id: session.id, revision: session.revision }
+            : { op: mode, region: region || undefined, input, isolation }),
       );
       show(value);
     } catch (err) {
@@ -356,9 +451,9 @@ function Editor({ data, run, region, setRegion, session }) {
     <section className="surface">
       <div className="row px-4 py-3 flex-wrap">
         {!session ? (
-          <div className="flex items-center gap-1 bg-fog p-1 rounded-lg">
+          <div className="flex flex-wrap items-center gap-1 bg-fog p-1 rounded-lg">
             <button
-              className={code ? 'bg-white shadow-sm' : 'text-muted'}
+              className={mode === 'code' ? 'bg-white shadow-sm' : 'text-muted'}
               disabled={busy || !data.workers.some((w) => w.code)}
               onClick={() => setMode('code')}
             >
@@ -373,13 +468,36 @@ function Editor({ data, run, region, setRegion, session }) {
               <GlobeIcon />
               Render
             </button>
+            {(canPause || saved.length > 0) && (
+              <button
+                className={durable ? 'bg-white shadow-sm' : 'text-muted'}
+                disabled={busy}
+                onClick={() => setMode('workflow')}
+              >
+                <PauseIcon /> Workflow{saved.length ? ' (' + saved.length + ')' : ''}
+              </button>
+            )}
           </div>
         ) : (
           <h2>Run on this page</h2>
         )}
         {!session && (
-          <label className="flex items-center gap-2 text-muted">
+          <label className="flex flex-wrap items-center gap-2 text-muted">
             <GlobeIcon />
+            {data.workers.some((w) => w.isolation === 'vm') && (
+              <select
+                className="w-auto m-0! py-1.5"
+                aria-label="Isolation"
+                value={isolation}
+                disabled={busy}
+                onChange={(e) => place(e.target.value)}
+              >
+                <option value="vm">VM</option>
+                {data.workers.some((w) => w.isolation === 'process') && (
+                  <option value="process">Process</option>
+                )}
+              </select>
+            )}
             <select
               className="w-auto m-0! py-1.5"
               aria-label="Region"
@@ -394,10 +512,35 @@ function Editor({ data, run, region, setRegion, session }) {
           </label>
         )}
       </div>
+      {durable && (
+        <>
+          <p className="px-5 py-3 bg-fog leading-6">
+            Pause with <code>await tools.workflow.checkpoint({'{ label }'})</code>.{' '}
+            {isolation === 'vm' ? 'The VM retains the page on resume.' : 'Reopen the page after resuming.'}
+          </p>
+          <div className="max-h-72 overflow-auto">
+            {saved.map((row) => (
+              <Checkpoint
+                key={row.id + row.revision}
+                row={row}
+                submit={submit}
+                run={run}
+                prompt={
+                  result?.workflow?.id === row.id && result.workflow.revision === row.revision
+                    ? result.workflow.label
+                    : undefined
+                }
+                busy={busy}
+                operator={data.role === 'operator'}
+              />
+            ))}
+          </div>
+        </>
+      )}
       {code ? (
         <div className="bg-[#162420] text-[#e6f5ec]">
           <div className="row text-[#aec7bd] mono px-5 py-3 border-b border-white/10">
-            <span>{data.demo && !session ? 'orders.js' : 'workflow.js'}</span>
+            <span>{data.demo && !session && !durable ? 'orders.js' : 'workflow.js'}</span>
             <span>Psychoscript</span>
           </div>
           <div className="flex font-mono text-[13px] leading-6 h-[318px] overflow-hidden">
@@ -446,15 +589,19 @@ function Editor({ data, run, region, setRegion, session }) {
       )}
       <div className="row p-4 bg-[#fafbf9] border-b border-line flex-wrap">
         <span className="mono text-muted">{code ? '64 calls max · ' : ''}30s timeout</span>
-        <button className="primary" disabled={busy || (code ? !source.trim() : !url)} onClick={submit}>
+        <button
+          className="primary"
+          disabled={busy || (code ? !source.trim() : !url)}
+          onClick={() => submit()}
+        >
           <PlayIcon />
-          {busy ? 'Running…' : code ? 'Run code' : 'Render page'}
+          {busy ? 'Running…' : durable ? 'Start workflow' : code ? 'Run code' : 'Render page'}
         </button>
       </div>
       <div className="p-5 stack gap-3" aria-live="polite">
         <div className="row flex-wrap">
           <h2 className="text-base">Result</h2>
-          {result && (
+          {result?.worker && (
             <span className="tag">
               <CheckCircledIcon />
               {result.worker} · {fmt(result.timing?.totalMs)}
@@ -468,14 +615,24 @@ function Editor({ data, run, region, setRegion, session }) {
         ) : result ? (
           <>
             <pre className="bg-fog p-4 max-h-80 overflow-auto rounded-lg">
-              {pretty(result.value !== undefined ? result.value : result.content)}
+              {pretty(
+                result.discarded
+                  ? 'Checkpoint discarded'
+                  : result.workflow?.state === 'paused'
+                    ? result.workflow
+                    : result.value !== undefined
+                      ? result.value
+                      : result.content,
+              )}
             </pre>
             {result.logs?.length > 0 && <pre>{result.logs.join('\n')}</pre>}
-            <button onClick={() => expand(!detail)} className="self-start secondary">
-              <ActivityLogIcon />
-              {detail ? 'Hide timings' : 'View timings'}{' '}
-              {result.calls != null ? '· ' + result.calls + ' calls' : ''}
-            </button>
+            {result.timing && (
+              <button onClick={() => expand(!detail)} className="self-start secondary">
+                <ActivityLogIcon />
+                {detail ? 'Hide timings' : 'View timings'}{' '}
+                {result.calls != null ? '· ' + result.calls + ' calls' : ''}
+              </button>
+            )}
             {detail &&
               result.trace?.map((row, i) => (
                 <div key={i} className="row mono">

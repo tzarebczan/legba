@@ -1,5 +1,7 @@
 # Local browser comparisons
 
+For the head-to-head run with **the original Legba renderer**, the cold fork and these providers, see [original Legba and VM timings](VM-COMPARISON.md). That run includes tuned and default waits, plus separate cold, fork, restore and ready guest measurements.
+
 **Use the lowest level that fits the work.** The ready HTTP renderer delivered a small document in 42.8 ms median in this comparison. With a 150 ms data dependency, all four medians were within 19 ms of each other. For the interactive form, a short Playwright script on the host was fastest in both runs. Code Mode lets an agent request the entire workflow in one call. These measurements include no model calls or hosted service latency.
 
 ## Document retrieval

@@ -1,6 +1,6 @@
 # Browser benchmark · December 11, 2026
 
-For the follow-up tests with Playwright, local Kernel and Browserless images, Code Mode and supervised workers, see [provider measurements and reliability](PROVIDERS.md).
+For the follow-up tests see [the original CLI alongside Playwright, Kernel, Browserless and VM workers](VM-COMPARISON.md) and [Code Mode and worker reliability](PROVIDERS.md).
 
 **Reusing Chromium cut median time for a local JavaScript page from 482.3 ms to 22.3 ms** compared with the upstream command tuned for this page. The 21.6× difference includes avoiding process launch and teardown. When a new browser launched for every job, the fork showed no speed advantage over tuned upstream.
 

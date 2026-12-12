@@ -1,0 +1,1039 @@
+{
+  "metadata": {
+    "started": "2026-12-12T01:08:39.781Z",
+    "rounds": 7,
+    "warm": 1,
+    "workflow": "documents",
+    "node": "v24.22.3",
+    "cores": 32,
+    "load": [
+      19.49,
+      24.05,
+      30.04
+    ],
+    "browsers": {
+      "playwright": "160.0.8195.19",
+      "original": "160.0.8195.19",
+      "originalTuned": "160.0.8195.19",
+      "legbaColdCLI": "160.0.8195.19",
+      "kernel": "155.0.8059.84",
+      "browserless": "159.0.8154.6",
+      "legba": "160.0.8195.19"
+    },
+    "setupMs": {
+      "playwright": 150.266076,
+      "kernel": 122.28861400000005,
+      "browserless": 854.7474879999999,
+      "legba": 111.18909000000008
+    },
+    "transport": "external-fixture",
+    "baseline": "6f36a8b15fe9f64a3aaedee84fa6efc61874603d",
+    "endLoad": [
+      19.9,
+      21.61,
+      27.98
+    ]
+  },
+  "summary": {
+    "immediate": {
+      "playwright": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 31.71,
+        "p50": 45.83,
+        "p95": 53.25,
+        "max": 53.25
+      },
+      "original": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 9591.88,
+        "p50": 9656.88,
+        "p95": 9726.41,
+        "max": 9726.41
+      },
+      "originalTuned": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 633.51,
+        "p50": 691.5,
+        "p95": 886.84,
+        "max": 886.84
+      },
+      "legbaColdCLI": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 728.01,
+        "p50": 771.99,
+        "p95": 979.38,
+        "max": 979.38
+      },
+      "kernel": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 100.72,
+        "p50": 108.03,
+        "p95": 157.22,
+        "max": 157.22
+      },
+      "browserless": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 54.53,
+        "p50": 71.94,
+        "p95": 91.66,
+        "max": 91.66
+      },
+      "legba": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 39.43,
+        "p50": 47.17,
+        "p95": 62.81,
+        "max": 62.81
+      }
+    },
+    "delayed": {
+      "playwright": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 213.86,
+        "p50": 221.33,
+        "p95": 240.61,
+        "max": 240.61
+      },
+      "original": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 9556.7,
+        "p50": 9661.22,
+        "p95": 9906.59,
+        "max": 9906.59
+      },
+      "originalTuned": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 849.35,
+        "p50": 912.82,
+        "p95": 1060.46,
+        "max": 1060.46
+      },
+      "legbaColdCLI": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 846.15,
+        "p50": 1068.35,
+        "p95": 1236.79,
+        "max": 1236.79
+      },
+      "kernel": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 200.93,
+        "p50": 206.04,
+        "p95": 226.97,
+        "max": 226.97
+      },
+      "browserless": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 211.9,
+        "p50": 275.15,
+        "p95": 278.51,
+        "max": 278.51
+      },
+      "legba": {
+        "attempted": 7,
+        "failed": 0,
+        "min": 220.97,
+        "p50": 229.87,
+        "p95": 238.56,
+        "max": 238.56
+      }
+    }
+  },
+  "samples": [
+    {
+      "task": "immediate",
+      "name": "playwright",
+      "round": 0,
+      "ok": true,
+      "ms": 53.24580599999899,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "original",
+      "round": 0,
+      "ok": true,
+      "ms": 9726.410238,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "originalTuned",
+      "round": 0,
+      "ok": true,
+      "ms": 673.3661150000007,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legbaColdCLI",
+      "round": 0,
+      "ok": true,
+      "ms": 771.9895660000002,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "kernel",
+      "round": 0,
+      "ok": true,
+      "ms": 105.75428599999941,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "browserless",
+      "round": 0,
+      "ok": true,
+      "ms": 71.94335000000137,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legba",
+      "round": 0,
+      "ok": true,
+      "ms": 48.93315699999948,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "original",
+      "round": 1,
+      "ok": true,
+      "ms": 9656.881465000002,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "originalTuned",
+      "round": 1,
+      "ok": true,
+      "ms": 886.8407759999973,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legbaColdCLI",
+      "round": 1,
+      "ok": true,
+      "ms": 979.3796720000028,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "kernel",
+      "round": 1,
+      "ok": true,
+      "ms": 157.22382500000094,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "browserless",
+      "round": 1,
+      "ok": true,
+      "ms": 91.65513199999987,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legba",
+      "round": 1,
+      "ok": true,
+      "ms": 47.1718400000027,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "playwright",
+      "round": 1,
+      "ok": true,
+      "ms": 39.631279000001086,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "originalTuned",
+      "round": 2,
+      "ok": true,
+      "ms": 883.4345590000012,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legbaColdCLI",
+      "round": 2,
+      "ok": true,
+      "ms": 906.1945090000008,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "kernel",
+      "round": 2,
+      "ok": true,
+      "ms": 140.56573099999514,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "browserless",
+      "round": 2,
+      "ok": true,
+      "ms": 75.01827700000285,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legba",
+      "round": 2,
+      "ok": true,
+      "ms": 52.914566999999806,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "playwright",
+      "round": 2,
+      "ok": true,
+      "ms": 46.30483699999604,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "original",
+      "round": 2,
+      "ok": true,
+      "ms": 9674.657846000002,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legbaColdCLI",
+      "round": 3,
+      "ok": true,
+      "ms": 787.0469400000002,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "kernel",
+      "round": 3,
+      "ok": true,
+      "ms": 122.52486700000009,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "browserless",
+      "round": 3,
+      "ok": true,
+      "ms": 79.20596999999543,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legba",
+      "round": 3,
+      "ok": true,
+      "ms": 62.807856999999785,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "playwright",
+      "round": 3,
+      "ok": true,
+      "ms": 45.82969199999934,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "original",
+      "round": 3,
+      "ok": true,
+      "ms": 9643.581678000002,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "originalTuned",
+      "round": 3,
+      "ok": true,
+      "ms": 721.1448469999959,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "kernel",
+      "round": 4,
+      "ok": true,
+      "ms": 108.03343599999789,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "browserless",
+      "round": 4,
+      "ok": true,
+      "ms": 63.186015999999654,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legba",
+      "round": 4,
+      "ok": true,
+      "ms": 40.53974200000084,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "playwright",
+      "round": 4,
+      "ok": true,
+      "ms": 48.300326000004134,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "original",
+      "round": 4,
+      "ok": true,
+      "ms": 9659.02854,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "originalTuned",
+      "round": 4,
+      "ok": true,
+      "ms": 633.5062720000133,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legbaColdCLI",
+      "round": 4,
+      "ok": true,
+      "ms": 728.0117289999907,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "browserless",
+      "round": 5,
+      "ok": true,
+      "ms": 54.530197000000044,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legba",
+      "round": 5,
+      "ok": true,
+      "ms": 39.42975500000466,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "playwright",
+      "round": 5,
+      "ok": true,
+      "ms": 31.71191899999394,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "original",
+      "round": 5,
+      "ok": true,
+      "ms": 9591.883854,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "originalTuned",
+      "round": 5,
+      "ok": true,
+      "ms": 691.4971759999898,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legbaColdCLI",
+      "round": 5,
+      "ok": true,
+      "ms": 736.1221430000005,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "kernel",
+      "round": 5,
+      "ok": true,
+      "ms": 100.71872799999255,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legba",
+      "round": 6,
+      "ok": true,
+      "ms": 46.82052100000146,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "playwright",
+      "round": 6,
+      "ok": true,
+      "ms": 39.144243999995524,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "original",
+      "round": 6,
+      "ok": true,
+      "ms": 9655.907673999987,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "originalTuned",
+      "round": 6,
+      "ok": true,
+      "ms": 652.7724290000042,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "legbaColdCLI",
+      "round": 6,
+      "ok": true,
+      "ms": 759.3132800000021,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "kernel",
+      "round": 6,
+      "ok": true,
+      "ms": 103.85147299998789,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "immediate",
+      "name": "browserless",
+      "round": 6,
+      "ok": true,
+      "ms": 62.79403699999966,
+      "doc": 1,
+      "data": 0
+    },
+    {
+      "task": "delayed",
+      "name": "playwright",
+      "round": 0,
+      "ok": true,
+      "ms": 240.61357900001167,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "original",
+      "round": 0,
+      "ok": true,
+      "ms": 9729.164862999998,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "originalTuned",
+      "round": 0,
+      "ok": true,
+      "ms": 871.9047100000025,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legbaColdCLI",
+      "round": 0,
+      "ok": true,
+      "ms": 1087.980521999998,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "kernel",
+      "round": 0,
+      "ok": true,
+      "ms": 205.12138300000515,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "browserless",
+      "round": 0,
+      "ok": true,
+      "ms": 278.5073960000009,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legba",
+      "round": 0,
+      "ok": true,
+      "ms": 232.20047799999884,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "original",
+      "round": 1,
+      "ok": true,
+      "ms": 9584.206440000009,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "originalTuned",
+      "round": 1,
+      "ok": true,
+      "ms": 849.3455910000048,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legbaColdCLI",
+      "round": 1,
+      "ok": true,
+      "ms": 894.3730719999876,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "kernel",
+      "round": 1,
+      "ok": true,
+      "ms": 200.92823099999805,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "browserless",
+      "round": 1,
+      "ok": true,
+      "ms": 275.14576999998826,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legba",
+      "round": 1,
+      "ok": true,
+      "ms": 229.8742990000028,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "playwright",
+      "round": 1,
+      "ok": true,
+      "ms": 226.59117099999276,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "originalTuned",
+      "round": 2,
+      "ok": true,
+      "ms": 942.7763790000026,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legbaColdCLI",
+      "round": 2,
+      "ok": true,
+      "ms": 1080.130118000001,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "kernel",
+      "round": 2,
+      "ok": true,
+      "ms": 206.0389209999994,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "browserless",
+      "round": 2,
+      "ok": true,
+      "ms": 277.2036159999989,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legba",
+      "round": 2,
+      "ok": true,
+      "ms": 220.97414099999878,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "playwright",
+      "round": 2,
+      "ok": true,
+      "ms": 213.86141499999212,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "original",
+      "round": 2,
+      "ok": true,
+      "ms": 9556.696750999996,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legbaColdCLI",
+      "round": 3,
+      "ok": true,
+      "ms": 846.1538789999904,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "kernel",
+      "round": 3,
+      "ok": true,
+      "ms": 205.59104999998817,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "browserless",
+      "round": 3,
+      "ok": true,
+      "ms": 277.7503760000109,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legba",
+      "round": 3,
+      "ok": true,
+      "ms": 222.48999800000456,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "playwright",
+      "round": 3,
+      "ok": true,
+      "ms": 221.3255449999997,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "original",
+      "round": 3,
+      "ok": true,
+      "ms": 9708.191307000001,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "originalTuned",
+      "round": 3,
+      "ok": true,
+      "ms": 880.8244280000217,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "kernel",
+      "round": 4,
+      "ok": true,
+      "ms": 213.76290699999663,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "browserless",
+      "round": 4,
+      "ok": true,
+      "ms": 217.88211700000102,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legba",
+      "round": 4,
+      "ok": true,
+      "ms": 236.11657400001423,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "playwright",
+      "round": 4,
+      "ok": true,
+      "ms": 218.203577999986,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "original",
+      "round": 4,
+      "ok": true,
+      "ms": 9586.91675199999,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "originalTuned",
+      "round": 4,
+      "ok": true,
+      "ms": 912.8228909999889,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legbaColdCLI",
+      "round": 4,
+      "ok": true,
+      "ms": 969.0240439999907,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "browserless",
+      "round": 5,
+      "ok": true,
+      "ms": 268.729622999992,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legba",
+      "round": 5,
+      "ok": true,
+      "ms": 222.16144900000654,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "playwright",
+      "round": 5,
+      "ok": true,
+      "ms": 220.01330600000801,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "original",
+      "round": 5,
+      "ok": true,
+      "ms": 9661.223109999992,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "originalTuned",
+      "round": 5,
+      "ok": true,
+      "ms": 961.7809530000086,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legbaColdCLI",
+      "round": 5,
+      "ok": true,
+      "ms": 1068.3475850000104,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "kernel",
+      "round": 5,
+      "ok": true,
+      "ms": 219.35974200000055,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legba",
+      "round": 6,
+      "ok": true,
+      "ms": 238.560959000024,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "playwright",
+      "round": 6,
+      "ok": true,
+      "ms": 230.45504299999448,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "original",
+      "round": 6,
+      "ok": true,
+      "ms": 9906.590123000002,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "originalTuned",
+      "round": 6,
+      "ok": true,
+      "ms": 1060.4575170000026,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "legbaColdCLI",
+      "round": 6,
+      "ok": true,
+      "ms": 1236.7877680000092,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "kernel",
+      "round": 6,
+      "ok": true,
+      "ms": 226.97329900000477,
+      "doc": 1,
+      "data": 1
+    },
+    {
+      "task": "delayed",
+      "name": "browserless",
+      "round": 6,
+      "ok": true,
+      "ms": 211.90294199998607,
+      "doc": 1,
+      "data": 1
+    }
+  ]
+}

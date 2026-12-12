@@ -6,6 +6,8 @@ import { createFleet, label } from './fleet.mjs';
 import { serveFleet } from './server.mjs';
 import { exampleSite } from './example-site.mjs';
 import { supervise } from './supervise.mjs';
+import { createVMWorker } from './hypeman.mjs';
+import { openWorkflows } from './workflows.mjs';
 import { originPolicy, parse, JobError } from '../skills/legba/scripts/runtime/job.mjs';
 import { authorization } from '../skills/legba/scripts/runtime/http.mjs';
 
@@ -31,6 +33,14 @@ const config = z.strictObject({
   port: port.default(7331),
   maxQueue: z.number().int().min(0).max(1024).optional(),
   perTenant: z.number().int().min(1).max(128).optional(),
+  workflows: z
+    .strictObject({
+      path: z.string().min(1),
+      keyEnv: tokenEnv,
+      ttlMs: z.number().int().min(1000).max(86400000).default(3600000),
+      maxPaused: z.number().int().min(1).max(128).default(8),
+    })
+    .optional(),
   identities: z
     .array(z.strictObject({ tenant: label, role: z.enum(['agent', 'operator']), tokenEnv }))
     .min(1),
@@ -38,6 +48,15 @@ const config = z.strictObject({
     .array(
       z.union([
         local,
+        local.omit({ port: true, tokenEnv: true }).extend({
+          hypeman: z.strictObject({
+            api: z.string().url().default('http://127.0.0.1:4973'),
+            tokenEnv,
+            subnet: z.string(),
+            image: z.string().min(1),
+            demo: z.boolean().default(false),
+          }),
+        }),
         z.strictObject({
           name: label,
           tenant: label,
@@ -76,6 +95,9 @@ async function main() {
         handles.push(example);
         settings = {
           port: 7331,
+          ...(process.env.LEGBA_WORKFLOW_KEY
+            ? { workflows: { keyEnv: 'LEGBA_WORKFLOW_KEY', path: '.legba/workflows.sqlite' } }
+            : {}),
           workers: ['local-a', 'local-b'].map((name) => ({
             name,
             tenant: 'workshop',
@@ -89,7 +111,29 @@ async function main() {
         ? [{ tenant: 'workshop', role: 'operator', token: secret('LEGBA_LOCAL_TOKEN') }]
         : settings.identities.map((i) => ({ ...i, token: secret(i.tokenEnv) }));
       const workers = [];
+      const credentials = [
+        ...identities.map((i) => i.token),
+        ...settings.workers.filter((w) => w.tokenEnv).map((w) => secret(w.tokenEnv)),
+        ...(settings.workflows ? [secret(settings.workflows.keyEnv)] : []),
+        ...new Set(settings.workers.filter((w) => w.hypeman).map((w) => secret(w.hypeman.tokenEnv))),
+      ];
+      if (new Set(credentials).size !== credentials.length)
+        throw new JobError('CONFIG', 'Use independent user, worker, workflow and Hypeman credentials.');
+      let workflows;
+      if (settings.workflows) {
+        const key = secret(settings.workflows.keyEnv);
+        workflows = openWorkflows({ ...settings.workflows, key });
+        handles.push(workflows);
+      }
       for (const record of settings.workers) {
+        if (record.hypeman) {
+          const { hypeman, ...descriptor } = record;
+          const apiToken = secret(hypeman.tokenEnv);
+          const vm = await createVMWorker({ ...descriptor, ...hypeman, apiToken });
+          handles.push(vm);
+          workers.push({ ...descriptor, vm });
+          continue;
+        }
         const worker = { ...record, token: record.tokenEnv ? secret(record.tokenEnv) : token() };
         if (!record.url) {
           originPolicy(record.origins);
@@ -99,13 +143,12 @@ async function main() {
         }
         workers.push(worker);
       }
-      if (
-        new Set([...workers, ...identities].map((i) => i.token)).size !==
-        workers.length + identities.length
-      ) {
-        throw new JobError('CONFIG', 'Do not share tokens between workers or users.');
-      }
-      const fleet = createFleet({ workers, maxQueue: settings.maxQueue, perTenant: settings.perTenant });
+      const fleet = createFleet({
+        workers,
+        workflows,
+        maxQueue: settings.maxQueue,
+        perTenant: settings.perTenant,
+      });
       handles.push(fleet);
       await fleet.start();
       const server = await serveFleet(fleet, { identities, port: settings.port, demo });

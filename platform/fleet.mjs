@@ -1,20 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { JobError, jobSchema, parse } from '../skills/legba/scripts/runtime/job.mjs';
-import { programSchema } from '../skills/legba/scripts/runtime/code.mjs';
+import { programSchema, continuationSchema } from '../skills/legba/scripts/runtime/code.mjs';
 import { authorization } from '../skills/legba/scripts/runtime/http.mjs';
 
 export const label = z.string().regex(/^[a-zA-Z0-9_-]{1,48}$/);
 const offline = () =>
   new JobError('WORKER_LOST', 'Worker unavailable. Delivery may have occurred. Check before repeating.', 503);
 const gone = () => new JobError('GONE', 'Environment unavailable.', 410);
+const scripted = (op) => ['code', 'session-code', 'workflow', 'continue'].includes(op);
+const durable = (op) => op === 'workflow' || op === 'continue';
 
 async function rpc(worker, message, signal) {
-  const timed = ['code', 'session-code', 'render'].includes(message?.op);
+  const timed = scripted(message?.op) || message?.op === 'render';
   const deadline = AbortSignal.timeout(
     message ? (timed ? (message.input.timeoutMs ?? 30_000) : 30_000) + 3000 : 3000,
   );
   try {
+    if (worker.vm)
+      return await worker.vm.rpc(message, signal ? AbortSignal.any([signal, deadline]) : deadline);
     const response = await fetch(worker.url + (message ? '/run' : '/health'), {
       method: message ? 'POST' : 'GET',
       body: message && JSON.stringify(message),
@@ -35,7 +39,14 @@ async function rpc(worker, message, signal) {
   }
 }
 
-export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1500, historyLimit = 150 }) {
+export function createFleet({
+  workers,
+  workflows,
+  maxQueue = 32,
+  perTenant = 4,
+  probeMs = 1500,
+  historyLimit = 150,
+}) {
   const entries = new Map(),
     sessions = new Map(),
     pending = new Set(),
@@ -46,6 +57,9 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
     endpoints = new Set();
   const nodes = workers.map((worker) => {
     for (const key of ['name', 'region', 'tenant']) parse(label, worker[key]);
+    if (ids.has(worker.name)) throw new JobError('CONFIG', 'Worker names must be unique.');
+    ids.add(worker.name);
+    if (worker.vm) return { ...worker, online: false, busy: false, last: 0, draining: false };
     const endpoint = new URL(worker.url);
     if (
       endpoint.origin !== worker.url ||
@@ -53,12 +67,10 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
         endpoint.protocol === 'https:' ||
         (endpoint.protocol === 'http:' && endpoint.hostname === '127.0.0.1')
       ) ||
-      ids.has(worker.name) ||
       endpoints.has(worker.url)
     )
       throw new JobError('CONFIG', 'Use unique workers on loopback or HTTPS.');
     authorization(worker.token);
-    ids.add(worker.name);
     endpoints.add(worker.url);
     return { ...worker, online: false, busy: false, last: 0, draining: false };
   });
@@ -80,6 +92,10 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
     node.session = undefined;
   }
 
+  // The VM slot owns its live spare. A background probe may describe the previous
+  // fork, so never cache its availability until the next periodic refresh.
+  const blocked = (node) => (node.vm ? !node.vm.available() : node.blocked);
+
   async function probe(node) {
     if (node.checking || node.busy || controller.signal.aborted) return;
     if (node.session?.expiresAt <= Date.now()) expire(node);
@@ -89,7 +105,12 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
       const health = await rpc(node);
       if (node.busy || revision !== node.last) return;
       if (health.tenant !== node.tenant || health.region !== node.region) throw offline();
-      if (node.session && (health.instance !== node.instance || health.lease !== node.session.id))
+      // The VM driver checks the claimed instance itself. A new lease may be
+      // using a different spare than the last health sample.
+      if (
+        node.session &&
+        ((!node.vm && health.instance !== node.instance) || health.lease !== node.session.id)
+      )
         expire(node);
       Object.assign(node, {
         online: true,
@@ -142,15 +163,30 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
     entry.node = node;
     entry.queueMs = performance.now() - entry.start;
     const { signal, op, id, input, tenant } = entry;
-    const sessionId = entry.sessionId ?? id;
+    let row, result;
     try {
-      const result = await rpc(node, { op, input, id: sessionId }, signal);
+      if (durable(op)) {
+        row = workflows.begin(node, entry.previous);
+        entry.workflowId = row.id;
+      }
+      result = await rpc(
+        node,
+        { op, input, id: row?.id ?? entry.sessionId ?? id, ticket: row?.data?.ticket, expires: row?.expires },
+        signal,
+      );
       if (op === 'open') {
         node.session = { id, tenant, owner: 'agent', expiresAt: result.expiresAt, revision: 0 };
         sessions.set(id, node);
       }
       if (op === 'close') expire(node);
       if (signal.aborted) throw new JobError('CANCELLED', 'Job cancelled.', 499);
+      if (row)
+        result = workflows.finish(
+          row,
+          node,
+          result,
+          Math.floor(input.timeoutMs - (performance.now() - entry.start)),
+        );
       settle(entry, null, {
         ...result,
         requestId: id,
@@ -159,6 +195,14 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
         queueMs: entry.queueMs,
       });
     } catch (err) {
+      if (row) {
+        try {
+          workflows.fail(row);
+        } catch {
+          /* The durable claim still prevents replay. */
+        }
+        if (result?.ticket && node.vm) await node.vm.remove(result.ticket).catch(() => {});
+      }
       if (err.code === 'GONE') expire(node);
       if (['WORKER_LOST', 'CANCELLED', 'BUSY', 'TIMEOUT', 'BROWSER_CLOSED'].includes(err.code)) {
         node.online = false;
@@ -166,6 +210,7 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
       settle(entry, signal.aborted ? entry.abortError() : err);
     } finally {
       node.busy = false;
+      if (node.vm && !node.session && !node.vm.available()) void node.vm.pending().then(drain);
       if (!node.online) void probe(node);
       drain();
     }
@@ -176,8 +221,8 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
     for (const entry of pending) {
       // An idle lease reserves a whole worker until close or expiry.
       if (
-        nodes.filter((n) => n.tenant === entry.tenant && (n.busy || n.session || n.blocked)).length >=
-        perTenant
+        nodes.filter((n) => n.tenant === entry.tenant && (n.busy || n.session || (!n.vm && n.blocked)))
+          .length >= perTenant
       )
         continue;
       const node = nodes
@@ -186,11 +231,11 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
             n.tenant === entry.tenant &&
             !n.busy &&
             n.online &&
-            !n.blocked &&
+            !blocked(n) &&
             !n.draining &&
             !n.session &&
             (!entry.region || n.region === entry.region) &&
-            (entry.op !== 'code' || n.health?.code),
+            entry.matches(n),
         )
         .sort((a, b) => a.last - b.last)[0];
       if (node) entry.task = dispatch(entry, node);
@@ -199,9 +244,63 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
 
   async function run(actor, request, signal = new AbortController().signal) {
     const { tenant, role } = actor;
-    const { op, id, region, revision, input = {} } = request;
+    const { id, region, revision } = request;
+    const op = request.op;
+    let { input = {} } = request;
+    let previous;
+    let isolation = request.isolation;
+    if (isolation !== undefined) parse(z.enum(['vm', 'process']), isolation);
+    // A mixed fleet never silently shifts new work to a process when VMs are busy.
+    if (
+      !isolation &&
+      ['render', 'code', 'open', 'workflow'].includes(op) &&
+      nodes.some((n) => n.tenant === tenant && n.vm)
+    )
+      isolation = 'vm';
     if (controller.signal.aborted || signal.aborted) throw new JobError('CLOSED', 'Request closed.', 503);
     if (region !== undefined) parse(label, region);
+    if (durable(op) || op === 'discard' || op === 'checkpoint') {
+      if (!workflows) throw new JobError('DISABLED', 'Configure workflow storage first.', 403);
+      if (op === 'checkpoint') {
+        const row = workflows.claim(tenant, id, revision);
+        const worker = nodes.find((n) => n.name === row.worker && n.tenant === tenant);
+        if (
+          !worker ||
+          (region && worker.region !== region) ||
+          (isolation && (isolation === 'vm') !== Boolean(worker.vm))
+        )
+          throw gone();
+        return { id, revision, mode: row.mode, label: row.data.label, expiresAt: row.expires };
+      }
+      if (op === 'discard') {
+        if (role !== 'operator') throw new JobError('DENIED', 'Operator access required.', 403);
+        if ([...running].some((e) => e.tenant === tenant && e.workflowId === id))
+          throw new JobError('BUSY', 'Workflow is active.', 409);
+        const discarded = workflows.discard(tenant, id, revision);
+        const worker = nodes.find((n) => n.name === discarded.worker && n.tenant === tenant);
+        if (discarded.ticket && worker?.vm?.profile === discarded.ticket.policy)
+          await worker.vm.remove(discarded.ticket);
+        return { discarded: true };
+      }
+      if (op === 'continue') {
+        const { value } = parse(continuationSchema.pick({ value: true }).strict(), input);
+        previous = workflows.claim(tenant, id, revision);
+        input = {
+          snapshot: previous.data.snapshot,
+          value,
+          timeoutMs: Math.max(1, Math.min(previous.data.remaining, previous.expires - Date.now())),
+          bytesRead: previous.data.bytesRead,
+        };
+      } else {
+        input = parse(programSchema, input);
+        input.timeoutMs = Math.min(input.timeoutMs, workflows.ttlMs);
+      }
+    }
+    const matches = (n) =>
+      (!previous || n.name === previous.worker) &&
+      (!isolation || (isolation === 'vm') === Boolean(n.vm)) &&
+      (!durable(op) || n.vm || n.origins) &&
+      (!scripted(op) || n.health?.code);
     if (op === 'drain' || op === 'resume') {
       const node = nodes.find((n) => n.tenant === tenant && n.name === id);
       if (!node || role !== 'operator') throw new JobError('DENIED', 'Operator access required.', 403);
@@ -216,10 +315,16 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
       return { cancelled: true };
     }
     let node;
-    const scoped = !['render', 'open', 'code'].includes(op);
+    const scoped = !['render', 'open', 'code', 'workflow', 'continue'].includes(op);
     if (scoped) {
       node = sessions.get(id);
-      if (node?.tenant !== tenant || node.session.expiresAt <= Date.now()) throw gone();
+      if (
+        node?.tenant !== tenant ||
+        node.session.expiresAt <= Date.now() ||
+        (region && node.region !== region)
+      )
+        throw gone();
+      if (isolation && (isolation === 'vm') !== Boolean(node.vm)) throw gone();
       const session = node.session;
       if (node.busy && op !== 'frame') {
         const frame = [...running].find((e) => e.node === node && e.op === 'frame');
@@ -243,35 +348,43 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
         record({ id: randomUUID(), op, tenant, node, start: performance.now() });
         return { ...session };
       }
-      if (!['frame', 'close', 'step', 'manual', 'session-code'].includes(op)) throw gone();
+      if (!['frame', 'close', 'end', 'step', 'manual', 'session-code'].includes(op)) throw gone();
       if (
         (op === 'manual' && session.owner !== 'human') ||
-        (['step', 'session-code'].includes(op) && session.owner !== 'agent')
+        (['step', 'session-code', 'end'].includes(op) && session.owner !== 'agent')
       ) {
         throw new JobError('CONTROL', 'The other controller owns this page.', 409);
       }
     } else {
       const available = nodes.filter(
-        (n) => n.tenant === tenant && (!region || n.region === region) && !n.draining,
+        (n) =>
+          n.tenant === tenant &&
+          (!region || n.region === region) &&
+          !n.draining &&
+          (!isolation || (isolation === 'vm') === Boolean(n.vm)) &&
+          (!previous || n.name === previous.worker),
       );
       if (!available.length) throw new JobError('NO_ROUTE', 'No matching worker configured.', 503);
-      if (op === 'code' && !available.some((n) => n.health?.code))
+      if (!available.some((n) => n.online)) throw offline();
+      if (scripted(op) && !available.some(matches))
         throw new JobError('DISABLED', 'No code worker available.', 403);
-      if (!available.some((n) => n.online && (op !== 'code' || n.health?.code))) throw offline();
+      if (!available.some((n) => n.online && matches(n))) throw offline();
     }
     if (op === 'render') parse(jobSchema, input);
     if (op === 'code' || op === 'session-code') parse(programSchema, input);
     const timeout = AbortSignal.timeout(
-      ['code', 'session-code', 'render'].includes(op) ? (input.timeoutMs ?? 30_000) : 30_000,
+      scripted(op) || op === 'render' ? (input.timeoutMs ?? 30_000) : 30_000,
     );
     const control = new AbortController();
     const combined = AbortSignal.any([signal, controller.signal, timeout, control.signal]);
     const entry = {
       ...Promise.withResolvers(),
       id: randomUUID(),
-      op,
+      op: op === 'end' ? 'close' : op,
       tenant,
       region,
+      matches,
+      previous,
       control,
       start: performance.now(),
       sessionId: scoped ? id : undefined,
@@ -305,18 +418,21 @@ export function createFleet({ workers, maxQueue = 32, perTenant = 4, probeMs = 1
         name: n.name,
         region: n.region,
         online: n.online,
-        busy: n.busy || n.blocked,
+        busy: n.busy || blocked(n),
         draining: n.draining,
-        ready: n.health?.ready,
+        ready: n.vm ? Number(n.vm.available()) : n.health?.ready,
         jobs: n.health?.jobs,
         cycles: n.health?.cycles,
         code: n.health?.code,
+        isolation: n.vm ? 'vm' : 'process',
+        durable: Boolean(workflows && n.health?.code && (n.vm || n.origins)),
         rss: n.health?.rss,
         session: n.session ? { ...n.session } : null,
       }));
     return {
       tenant,
       workers,
+      workflows: workflows?.list(tenant) ?? [],
       history: history.get(tenant) ?? [],
       active: [...entries.values()]
         .filter((e) => e.tenant === tenant && e.op !== 'frame')

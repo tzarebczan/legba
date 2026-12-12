@@ -2,6 +2,8 @@
 
 The coordinator assigns work to supervised Chromium processes and serves the console on loopback. Use this preview with trusted clients on private infrastructure. The checkout includes the console, worker, tests and sample configuration. The packaged CLI and SDK run independently.
 
+For [resumable programs](workflows.md), configure a workflow store or set `LEGBA_WORKFLOW_KEY` before starting the demo. For [Firecracker VM isolation](../deploy/hypeman/README.md), use a Hypeman worker. When both types are configured for the tenant, new jobs default to VMs. Pin `X-Legba-Isolation: vm` or `process` for the two v1 endpoints, or set `isolation` on an API job. Clients cannot silently fall back to process execution if no VM is ready.
+
 ## Local demo
 
 Use Node.js 24+, a non-root user and a host that supports the Chromium sandbox. Run `npm ci --ignore-scripts` and `npm run browser:install` once. Set a random local operator key in your terminal. Keep it private.
@@ -56,12 +58,13 @@ All API calls require `Authorization: Bearer TOKEN`. Use `Content-Type: applicat
 | Change control | `{"op":"take","id":"…","revision":0}` then `{"op":"return","id":"…","revision":1}` | Operator |
 | Interact as human | `{"op":"manual","id":"…","revision":1,"input":{"action":"scroll","delta":650}}` | Operator with human control |
 | Release the page | `{"op":"close","id":"…","revision":2}` | Operator |
+| Release from an agent | `{"op":"end","id":"…","revision":2}` | Agent control |
 | Cancel a request | `{"op":"cancel","id":"REQUEST_ID"}` | Operator |
 | Stop or resume placement | `{"op":"drain","id":"west-1"}` or `{"op":"resume","id":"west-1"}` | Operator |
 
 Use the environment `id` from `open` and the current `revision` from state. Ownership is by controller role within the tenant. Either role can run authorized agent actions while the agent owns the page. Every change of control increments the revision. Stale commands fail. Only one action runs at a time. During inspection, the console polls JPEG frames about every 1.5 seconds. Commands wait for any in-flight preview. Manual input supports clicks, text into a focused field, scrolling and selected keys.
 
-Page state persists in memory across actions for a fixed lifetime of 1 second to 30 minutes, default 10 minutes. Expiry, a failed worker or closing the environment loses that state. After a coordinator restart, an orphaned lease can keep its slot reserved until worker-side expiry. There is no profile export, durable recovery or shared database.
+Page state persists in memory across actions for a fixed lifetime of 1 second to 30 minutes, default 10 minutes. Expiry, a failed worker or closing the environment loses that state. After a coordinator restart, an orphaned lease can keep its slot reserved until worker-side expiry. Live leases have no durable recovery. Start a [VM workflow](workflows.md) when the page must survive an explicit checkpoint.
 
 ## Deployment boundaries
 

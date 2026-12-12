@@ -9,10 +9,18 @@ import { capture } from '../skills/legba/scripts/runtime/job.mjs';
 import { BrowserPool, launchOptions } from '../skills/legba/scripts/runtime/browser.mjs';
 import { workload } from './fixture.mjs';
 import { exampleSite } from '../platform/example-site.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { command } from '../test/site.mjs';
 
 const rounds = Number(process.env.ROUNDS ?? 25);
 if (!Number.isInteger(rounds) || rounds < 5) throw Error('Use at least 5 rounds.');
 const orders = process.env.WORKFLOW === 'orders';
+const original = process.env.ORIGINAL === '1';
+if (orders && original)
+  throw Error('The public Legba renderer has no form action API. Use the document workload.');
 const fixture = orders
   ? await orderWorkload(process.env.BENCH_FIXTURE)
   : await workload(undefined, process.env.BENCH_FIXTURE);
@@ -119,6 +127,37 @@ function summarize(rows) {
 let stage = 'setup';
 try {
   await register('playwright');
+  if (original) {
+    const baseline = '6f36a8b15fe9f64a3aaedee84fa6efc61874603d';
+    const dir = await mkdtemp(join(tmpdir(), 'legba-original-'));
+    cleanup.push(() => rm(dir, { recursive: true, force: true }));
+    for (const file of ['render.mjs', 'apikey.mjs']) {
+      await writeFile(
+        join(dir, file),
+        execFileSync('git', ['show', baseline + ':skills/legba/scripts/' + file]),
+      );
+    }
+    metadata.baseline = baseline;
+    for (const name of ['original', 'originalTuned', 'legbaColdCLI']) {
+      metadata.browsers[name] = metadata.browsers.playwright;
+      providers.set(name, async (input) => {
+        const cold = name === 'legbaColdCLI';
+        const args = cold
+          ? ['render', input.url, '--allow-origin', fixture.url, '--format', 'html']
+          : [input.url, '--proxy', fixture.url];
+        if (name === 'originalTuned') args.push('--wait', input.waitFor ? '200' : '0');
+        if (cold && input.waitFor) args.push('--wait-for', input.waitFor);
+        const result = await command(
+          cold ? resolve('skills/legba/scripts/browser.mjs') : join(dir, 'render.mjs'),
+          args,
+          '',
+          { LEGBA_PLAYWRIGHT_BASE: resolve('package.json') },
+        );
+        if (result.code !== 0) throw Error('CLI failed.');
+        return result.stdout;
+      });
+    }
+  }
   for (const [name, endpoint] of Object.entries(endpoints)) {
     if (!endpoint) continue;
     stage = name;

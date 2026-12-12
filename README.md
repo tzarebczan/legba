@@ -1,6 +1,6 @@
 # Legba Local
 
-Give an agent one call to open a page, repeat a task, check the results and return a small answer. Run Chromium locally or send work to a private fleet. Inspect timing, take control of a live page and hand it back to the agent.
+Give an agent direct browser actions and Code Mode on the same page. Run Chromium locally or use a private fleet with a [ready Firecracker VM for each job](deploy/hypeman/README.md). [Checkpoint a Psychoscript workflow](docs/workflows.md), restart the coordinator and resume with the page still open on a VM.
 
 This independent fork of [Legba's public agent skill](https://github.com/legba-app/skills/tree/6f36a8b15fe9f64a3aaedee84fa6efc61874603d) runs without a hosted account. It includes a local runtime and a preview of a [self-hosted fleet for trusted operators](docs/production.md). The original hosted service remains separate.
 
@@ -15,9 +15,12 @@ npm ci --ignore-scripts
 npm run browser:install
 npm run --silent legba -- doctor
 npm run example
+npm run example:workflow
 ```
 
 The [sample program](examples/orders.js) opens a temporary local order form, reads the prices, enters three quantities and checks all three totals. Eleven browser actions run in one SDK call. [Code Mode](docs/code-mode.md) uses the standalone `@opencode/codemode` library with Psychoscript. Bring any agent or call it directly. No OpenCode installation, model or API key is needed.
+
+The [restart example](examples/workflow.mjs) saves the calculated price, shuts down a process worker and resumes with a new browser page. With [Hypeman](docs/kernel.md), a checkpoint also keeps the original form fields and page in a parked VM.
 
 `doctor` opens Chromium and prints a snapshot before shutting it down. If Linux needs additional libraries, see the [Playwright installation guide](https://playwright.dev/docs/browsers#install-system-dependencies). The runtime keeps sandboxing enabled.
 
@@ -27,10 +30,11 @@ Set a private local operator token you can paste into the console and run the de
 
 ```sh
 export LEGBA_LOCAL_TOKEN="$(openssl rand -hex 32)"
+export LEGBA_WORKFLOW_KEY="$(openssl rand -hex 32)"
 npm run fleet -- --demo
 ```
 
-Connect to [127.0.0.1:7331](http://127.0.0.1:7331) with that token. Choose **Run code** or open **Browsers** to [take control of a live page](docs/production.md#share-a-live-page). The demo uses two local workers and a sample site at port 7332. Browser leases and history live in memory. Stop the demo with Ctrl+C before using the same port for another service.
+Connect to [127.0.0.1:7331](http://127.0.0.1:7331) with the local token. Choose **Workflow**, start the sample, then resume with quantity 3 to check the $561 total. Keep the workflow key across restarts. Omit it to disable checkpoint storage. Open **Browsers** to [take control of a live page](docs/production.md#share-a-live-page). The demo uses two local workers and a sample site at port 7332. Stop the demo with Ctrl+C before using the same port for another service.
 
 ![Running the order example in the local console](docs/images/console.png)
 
@@ -44,9 +48,11 @@ Connect to [127.0.0.1:7331](http://127.0.0.1:7331) with that token. Choose **Run
 | An agent that supports tools | `mcp` | A stdio server and browser for that client |
 | Loops and calculations on a page | `code FILE`, `runtime.code()` or `run_browser_code` | A fresh interpreter per program |
 | Shared operation and human handoff | `npm run fleet -- CONFIG.json` | Console, scheduler and supervised workers |
+| Checkpoints and replanning | `mcp --connect 7331` or `fleetClient()` | Fleet and encrypted workflow store |
+| A separate guest for every job | [Hypeman fleet](deploy/hypeman/README.md) | Clean template and a ready VM per slot |
 | A Node application | `createRuntime()` | One pool until you call `close()` |
 
-On a local JavaScript fixture, a ready HTTP service returned validated HTML in **22.3 ms median**. The upstream command took 482.3 ms with its fixed wait removed and 9.38 seconds with defaults. Starting a new browser for each request lost the advantage. See [measurements, ranges and methodology](bench/README.md) before applying these numbers to a workload.
+In a [local comparison with original Legba](bench/VM-COMPARISON.md), the ready HTTP service returned validated HTML in **47 ms median**. The original CLI took 692 ms with its wait removed and 9.66 seconds with the default wait. The fork's cold CLI took 772 ms. A separate run with ready Firecracker guests took 154 ms on the same fixture. Hosted products were outside this test.
 
 ## Reuse a running browser
 
@@ -83,7 +89,7 @@ The CLI reads JSON Lines and writes `{line,result}` or `{line,error}` in complet
 
 ## Embed in Node.js
 
-From a checkout, `npm pack` produces an installable tarball. Install that tarball in another project with `npm install /path/to/tzarebczan-legba-1.2.0.tgz`, then `npx playwright install chromium --only-shell`. This also puts `legba` and `legba-skill` on the local npm bin path. The following example also works inside the checkout.
+From a checkout, `npm pack` produces an installable tarball. Install that tarball in another project with `npm install /path/to/tzarebczan-legba-1.3.0.tgz`, then `npx playwright install chromium --only-shell`. This also puts `legba` and `legba-skill` on the local npm bin path. The following example also works inside the checkout.
 
 ```js
 import { createRuntime } from '@tzarebczan/legba';
@@ -123,7 +129,7 @@ For stdio MCP clients, use the absolute path to the checkout. Start Node directl
 
 `render_page` takes the job below and returns JSON text plus a PNG image when requested. `browser_stats` reports capacity and counters. An agent can change a site using steps. Only give it access to authorized origins.
 
-Append `"--code"` to the MCP arguments on Node 24+ to expose [`run_browser_code`](docs/code-mode.md). HTTP and SDK program execution also require an explicit opt-in and exact trusted origins.
+Append `"--code"` to the MCP arguments on Node 24+ to expose [`run_browser_code`](docs/code-mode.md) and optional `choose_browser_mode` guidance. Agents can select raw or code tools directly. To [switch modes on the same page or resume a checkpoint](docs/workflows.md#connect-an-agent), use `mcp --connect 7331` with the fleet agent token in `LEGBA_LOCAL_TOKEN`. Add `--isolation vm` for VM-only placement. The fleet controls origins and enabled capabilities.
 
 For agents that load a `SKILL.md` file, run `./install.sh "$HOME/.claude/skills/legba-local"` or specify another empty directory. Then follow the printed dependency setup commands in that directory. With no arguments the installer selects detected agents. The [standalone skill](skills/legba/SKILL.md) and tarball include only the local runtime. Existing nonempty directories are preserved.
 

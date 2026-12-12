@@ -4,6 +4,8 @@ import { BrowserPool } from './browser.mjs';
 import { codeReserve, program, programSchema } from './code.mjs';
 
 export { errorResult, JobError } from './job.mjs';
+export { recommendBrowserMode } from './strategy.mjs';
+export { fleetClient } from './fleet-client.mjs';
 
 const optionsSchema = z.strictObject({
   code: z.boolean().default(false),

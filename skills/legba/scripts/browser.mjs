@@ -9,7 +9,7 @@ const usage = `legba render URL [--format text|html|links] [--wait-for CSS] [--t
 legba code FILE   Run a Psychoscript program. Requires Node 24 and --allow-origin or --connect.
 legba batch       Read one JSON job per line from stdin. Results include line numbers.
 legba serve       HTTP on 127.0.0.1. Set LEGBA_LOCAL_TOKEN and pass --allow-origin.
-legba mcp         MCP over stdio. Pass --allow-origin.
+legba mcp         MCP over stdio. Pass --allow-origin or --connect FLEET_PORT.
 legba doctor      Launch and close sandboxed Chromium to verify the installation.
 
 Options
@@ -18,6 +18,8 @@ Options
   --warm N                Clean pages to keep ready (default 1 on services).
   --max-queue N           Pending jobs beyond concurrency (default 64).
   --connect PORT          Use an existing local server and LEGBA_LOCAL_TOKEN.
+  --isolation vm|process  Pin connected MCP calls to a worker type.
+  --region NAME           Pin connected MCP calls to a fleet region.
   --code                  Enable program execution on serve or mcp (Node 24+).
   --port N                HTTP port (default 7331, 0 picks an available port).
 
@@ -35,6 +37,7 @@ function parseCLI() {
     connect: string, format: string, 'wait-for': string, timeout: string, screenshot: string, out: string, json: { type: 'boolean' },
   });
   if (command === 'code') Object.assign(options, { connect: string, timeout: string });
+  if (command === 'mcp') Object.assign(options, { connect: string, isolation: string, region: string });
   if (['serve', 'mcp'].includes(command)) options.code = { type: 'boolean' };
   if (command === 'serve') options.port = string;
   if (['serve', 'mcp', 'batch'].includes(command)) Object.assign(options, {
@@ -46,7 +49,17 @@ function parseCLI() {
   const { values, positionals } = parsed;
   const service = ['mcp', 'serve'].includes(command);
   if (positionals.length !== Number(['render', 'code'].includes(command))) throw invalid('Expected a URL for render, a file for code, or no positional arguments.');
-  if ((service || (command === 'code' && values.connect === undefined)) && !values['allow-origin']) throw invalid('Provide --allow-origin for each trusted origin.');
+  if ((service || command === 'code') && values.connect === undefined && !values['allow-origin'])
+    throw invalid('Provide --allow-origin for each trusted origin.');
+  if (values.connect !== undefined && command === 'mcp' &&
+      Object.keys(values).some(key => !['connect', 'isolation', 'region'].includes(key)))
+    throw invalid('Configure execution and origins on the fleet.');
+  if (values.connect === undefined && (values.isolation !== undefined || values.region !== undefined))
+    throw invalid('Placement requires a connected fleet.');
+  if (values.isolation !== undefined && !['vm', 'process'].includes(values.isolation))
+    throw invalid('Use --isolation vm or process.');
+  if (values.region !== undefined && !/^[a-zA-Z0-9_-]{1,48}$/.test(values.region))
+    throw invalid('Invalid region.');
   if (values.connect !== undefined && values['allow-origin']) throw invalid('Configure origins on the server.');
   const port = Number(values.connect ?? values.port ?? 7331);
   if (!Number.isInteger(port) || port < Number(values.connect !== undefined) || port > 65535) throw invalid('Invalid port.');
@@ -93,6 +106,15 @@ async function main() {
   let service;
   try {
     if (args.values.connect !== undefined) {
+      if (args.command === 'mcp') {
+        const { fleetClient } = await import('./runtime/fleet-client.mjs');
+        const { connect } = await import('./runtime/mcp.mjs');
+        runtime = await fleetClient(args.port, process.env.LEGBA_LOCAL_TOKEN, args.values);
+        process.stdin.once('end', stop);
+        service = await connect(runtime);
+        if (!exit.signal.aborted) await once(exit.signal, 'abort');
+        return;
+      }
       const { localClient } = await import('./runtime/http.mjs');
       return await render(localClient(args.port, process.env.LEGBA_LOCAL_TOKEN), args, exit.signal);
     }

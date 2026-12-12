@@ -29,3 +29,6 @@ skills/legba/package-lock.json
 
 platform/dist/
 *.local.json
+.legba/
+*.sqlite
+*.sqlite-*

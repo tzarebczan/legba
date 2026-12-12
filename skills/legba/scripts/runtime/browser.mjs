@@ -17,6 +17,7 @@ export function chromiumEngine() {
 export function launchOptions(proxy) {
   return {
     headless: true, chromiumSandbox: true, timeout: 20_000, proxy,
+    ...(process.env.LEGBA_CHROMIUM_PATH ? { executablePath: process.env.LEGBA_CHROMIUM_PATH } : {}),
     handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
   };
 }
@@ -61,6 +62,13 @@ export class BrowserPool {
 
   get ready() { return this.#reserve.filter(slot => slot.ready).length; }
   get connected() { return this.#browser?.isConnected() ?? false; }
+
+  async verifyReady() {
+    const slot = this.#reserve.find(item => item.ready);
+    if (!slot || !this.connected) return false;
+    const { page } = await slot.task;
+    return page.url() === 'about:blank' && (await page.title()) === '';
+  }
 
   async #getBrowser() {
     if (this.#closed) throw new JobError('CLOSED', 'Runtime is closing.', 503);
@@ -120,10 +128,10 @@ export class BrowserPool {
     await Promise.all(this.#reserve.map(slot => slot.task));
   }
 
-  take() {
+  take(refill = true) {
     const slot = this.#reserve.shift();
     const next = slot?.task ?? this.#blank();
-    this.#refill();
+    if (refill) this.#refill();
     return next;
   }
 

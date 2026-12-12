@@ -1,0 +1,7 @@
+**
+!package*.json
+!LICENSE
+!skills/legba/scripts/runtime/*.mjs
+!platform/worker.mjs
+!platform/example-site.mjs
+!deploy/hypeman/guest.mjs
